@@ -355,9 +355,54 @@ def api_fb_status() -> Any:
         )
 
 
+_keepalive_last_sync_mono: float = 0.0
+_keepalive_sync_running: bool = False
+KEEPALIVE_SYNC_MIN_SECONDS = 300
+
+
+def _run_keepalive_sync() -> None:
+    global _keepalive_sync_running, _keepalive_last_sync_mono
+    try:
+        payload = _get_shared_fb_videos_payload(force=True)
+        _broadcast_ws_payload({**payload, "type": "analytics_update"})
+    except Exception:
+        pass
+    finally:
+        with _fb_state_lock:
+            _keepalive_last_sync_mono = time.monotonic()
+            _keepalive_sync_running = False
+
+
 @app.get("/api/health")
 def api_health() -> Any:
     return jsonify({"ok": True, "service": "yt-fb-studio"})
+
+
+@app.get("/api/keepalive")
+def api_keepalive() -> Any:
+    """Fast keep-alive ping endpoint to prevent cloud spin-down & optionally sync views to MongoDB."""
+    global _keepalive_sync_running
+    wants_sync = request.args.get("sync", "").strip().lower() in ("1", "true", "yes")
+    sync_triggered = False
+
+    if wants_sync:
+        with _fb_state_lock:
+            elapsed = time.monotonic() - _keepalive_last_sync_mono
+            if not _keepalive_sync_running and elapsed >= KEEPALIVE_SYNC_MIN_SECONDS:
+                _keepalive_sync_running = True
+                sync_triggered = True
+        if sync_triggered:
+            threading.Thread(target=_run_keepalive_sync, daemon=True).start()
+
+    now_ist = datetime.now(IST_TZ).strftime("%I:%M:%S %p").lstrip("0") + " IST"
+    return jsonify(
+        {
+            "ok": True,
+            "service": "yt-fb-studio",
+            "ts_ist": now_ist,
+            "sync_triggered": sync_triggered,
+        }
+    )
 
 
 @app.get("/api/db/status")
