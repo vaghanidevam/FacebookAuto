@@ -1,0 +1,9 @@
+.env
+downloads/
+upload_history.json
+analytics_snapshots.json
+view_update_log.json
+_ocr_tmp/
+__pycache__/
+*.pyc
+_test_tmp/

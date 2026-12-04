@@ -1,0 +1,2948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube 1080p &rarr; Facebook Page Studio</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #182133;
+      --border: #263249;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --yt: #ef4444;
+      --fb: #1877f2;
+      --fb-hover: #1464cf;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #f87171;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #172036 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      background: linear-gradient(135deg, var(--yt), var(--fb));
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .dot.err { background: var(--err); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .step-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      font-size: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="password"],
+    textarea,
+    select {
+      width: 100%;
+      background: #0d1320;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--fb);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+      line-height: 1.45;
+    }
+
+    .row-inline {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .row-inline input { flex: 1; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 640px) {
+      .grid-2, .row-inline { grid-template-columns: 1fr; flex-direction: column; }
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, opacity 0.15s, transform 0.08s;
+    }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary { background: var(--fb); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--fb-hover); }
+
+    .btn-yt { background: var(--yt); color: #fff; }
+    .btn-yt:hover:not(:disabled) { background: #dc2626; }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #202c43; }
+
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+
+    .checkbox-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .video-meta {
+      margin-top: 14px;
+      padding: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: none;
+      gap: 10px;
+    }
+    .video-meta.visible { display: grid; }
+
+    .meta-title { font-weight: 700; font-size: 14.5px; }
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: #0d1320;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+    .badge.hd { border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+
+    .hashtag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      min-height: 24px;
+    }
+    .hashtag-chip {
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(24, 119, 242, 0.16);
+      border: 1px solid rgba(24, 119, 242, 0.4);
+      color: #93c5fd;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .actions-row button { flex: 1; min-width: 210px; padding: 12px 18px; font-size: 14px; }
+
+    .progress-box {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      gap: 12px;
+    }
+    .progress-box.visible { display: grid; }
+
+    .bar-wrap {
+      display: grid;
+      gap: 6px;
+    }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+    .bar-track {
+      height: 9px;
+      border-radius: 999px;
+      background: #0b0f17;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+    .bar-fill.dl { background: linear-gradient(90deg, var(--yt), #f97316); }
+    .bar-fill.fb { background: linear-gradient(90deg, var(--fb), #38bdf8); }
+
+    .alert {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-top: 12px;
+    }
+    .alert.visible { display: block; }
+    .alert.error {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+    .alert.success {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #bbf7d0;
+    }
+
+    .result-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .result-links a {
+      color: #fff;
+      background: var(--fb);
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    details {
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+    summary {
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Facebook Content Dashboard */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 720px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .analytics-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 20px; font-weight: 800; margin-top: 4px; }
+    .stat-value.ok { color: #4ade80; }
+    .stat-value.prog { color: #60a5fa; }
+    .stat-value.draft { color: #c084fc; }
+    .stat-value.views { color: #38bdf8; }
+    .stat-value.likes { color: #fbbf24; }
+    .metric-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #0d1320;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .insights-panel {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #0d1320;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    /* Visual Charts & Live Socket Badge */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 720px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    .chart-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+      position: relative;
+    }
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chart-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .chart-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .chart-svg {
+      width: 100%;
+      height: 185px;
+      display: block;
+      overflow: visible;
+    }
+    .chart-bar {
+      transition: opacity 0.15s, filter 0.15s;
+      cursor: pointer;
+    }
+    .chart-bar:hover {
+      filter: brightness(1.25);
+    }
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: #090d16;
+      border: 1px solid #3b4f73;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      color: var(--text);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      display: none;
+      z-index: 20;
+      white-space: nowrap;
+    }
+    .ws-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+    }
+    .tab-btn.active {
+      background: rgba(24, 119, 242, 0.2);
+      border-color: var(--fb);
+      color: #bfdbfe;
+    }
+
+    .fb-video-list {
+      display: grid;
+      gap: 10px;
+    }
+    .fb-item {
+      display: grid;
+      grid-template-columns: 112px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    @media (max-width: 640px) {
+      .fb-item { grid-template-columns: 1fr; }
+    }
+    .fb-thumb {
+      width: 112px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #0b0f17;
+      border: 1px solid var(--border);
+    }
+    .fb-item-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .fb-item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      align-items: center;
+    }
+    .fb-item-desc {
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      opacity: 0.85;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 520px;
+    }
+    .state-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .state-published { background: rgba(34, 197, 94, 0.18); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .state-in_progress { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.45); }
+    .state-draft { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.4); }
+    .state-error { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    /* Screenshot OCR Extractor */
+    .ocr-box {
+      margin-bottom: 16px;
+      padding: 14px;
+      background: var(--surface-2);
+      border: 1px dashed #3b4f73;
+      border-radius: 12px;
+      display: grid;
+      gap: 12px;
+    }
+    .ocr-box.dragover {
+      border-color: var(--fb);
+      background: rgba(24, 119, 242, 0.1);
+    }
+    .ocr-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 680px) {
+      .ocr-split { grid-template-columns: 1fr; }
+    }
+    .ocr-panel {
+      background: #0d1320;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+    .ocr-panel.popular {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.05);
+    }
+    .ocr-list {
+      display: grid;
+      gap: 6px;
+    }
+    .ocr-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .ocr-item-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-badge">YT&rarr;FB</div>
+        <div>
+          <h1>YouTube 1080p &rarr; Facebook Page Studio</h1>
+          <p>Fetch Full HD (1080p) with audio &amp; publish directly to your Facebook Page</p>
+        </div>
+      </div>
+      <div class="status-group">
+        <div class="pill" title="MongoDB Persistent Storage">
+          <span class="dot" id="dbStatusDot"></span>
+          <span id="dbStatusText">DB...</span>
+        </div>
+        <div class="pill" title="Total Facebook Pages available from .env">
+          <span id="totalPagesBadge">... Pages</span>
+        </div>
+        <select id="pageSelect" style="width:auto;min-width:170px;padding:6px 10px;font-size:12.5px;border-radius:999px;" title="Switch active Facebook Page">
+          <option value="">Loading Pages...</option>
+        </select>
+        <div class="pill" id="fbStatusPill">
+          <span class="dot" id="fbStatusDot"></span>
+          <span id="fbStatusText">Checking .env...</span>
+        </div>
+        <select id="pollIntervalSelect" style="width:auto;padding:6px 10px;font-size:12.5px;border-radius:999px;" title="Live Auto-Refresh Interval (shared across all tabs)">
+          <option value="20">Poll: 20s</option>
+          <option value="60">Poll: 60s</option>
+          <option value="300">Poll: 5 min</option>
+          <option value="0">Poll: Manual</option>
+        </select>
+        <button class="btn-secondary btn-sm" id="openTokenPanelBtn" type="button">Update Token</button>
+        <button class="btn-secondary btn-sm" id="recheckEnvBtn" type="button">Recheck .env</button>
+      </div>
+    </div>
+    <div class="alert error" id="fbEnvBanner" style="margin-top:0;"></div>
+
+    <!-- Collapsible Facebook Token Updater -->
+    <section class="card" id="tokenUpdatePanel" style="display:none;border-color:rgba(56,189,248,0.45);">
+      <div class="card-header">
+        <div>
+          <h2 class="step-title" style="font-size:15.5px;">Update Facebook Access Token (<code>.env</code>)</h2>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px;">Paste a Graph API Explorer User Token or Page Token. Add App ID &amp; Secret once to auto-upgrade tokens to 60-day / Never-expiring.</div>
+        </div>
+        <button class="btn-secondary btn-sm" id="closeTokenPanelBtn" type="button">Close</button>
+      </div>
+      <div style="display:grid;gap:12px;">
+        <div>
+          <label for="fbTokenInput">Facebook Access Token</label>
+          <div class="row-inline">
+            <input id="fbTokenInput" type="password" autocomplete="off" placeholder="Paste new EAAG... / EAAP... token" />
+            <button class="btn-secondary btn-sm" id="toggleTokenVisBtn" type="button">Show</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="fbAppIdInput">App ID (optional &mdash; keeps existing if blank)</label>
+            <input id="fbAppIdInput" type="text" autocomplete="off" placeholder="e.g. 1058037850306977" />
+          </div>
+          <div>
+            <label for="fbAppSecretInput">App Secret (optional &mdash; for 60-day auto-extend)</label>
+            <input id="fbAppSecretInput" type="password" autocomplete="off" placeholder="Leave blank to keep existing" />
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+          <button class="btn-fb btn-sm" id="saveFbTokenBtn" type="button">Verify &amp; Save Token</button>
+          <button class="btn-secondary btn-sm" id="cancelFbTokenBtn" type="button">Cancel</button>
+          <span id="fbTokenAppHint" style="font-size:12px;color:var(--muted);"></span>
+        </div>
+        <div class="alert error" id="tokenUpdateError" style="margin-top:0;"></div>
+        <div class="alert success" id="tokenUpdateSuccess" style="margin-top:0;"></div>
+      </div>
+    </section>
+
+    <!-- Step 1: Fetch YouTube Video -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="step-title"><span class="step-num">1</span> Fetch YouTube Video (1080p Full HD)</h2>
+      </div>
+      <label for="ytUrl">YouTube Video Link</label>
+      <div class="row-inline">
+        <input id="ytUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." />
+        <button class="btn-yt" id="fetchBtn" type="button">Fetch Video</button>
+      </div>
+      <label class="checkbox-row">
+        <input id="strict1080" type="checkbox" />
+        Require exact 1080p (fail if video is only 720p or lower)
+      </label>
+
+      <div class="alert error" id="fetchError"></div>
+
+      <div class="video-meta" id="videoMeta">
+        <div class="meta-title" id="metaTitle"></div>
+        <div class="meta-badges" id="metaBadges"></div>
+      </div>
+    </section>
+
+    <!-- Step 2: Customize Facebook Post -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="step-title"><span class="step-num">2</span> Customize Facebook Post</h2>
+        <button class="btn-secondary btn-sm" id="clearMetaBtn" type="button">Clear Fields</button>
+      </div>
+
+      <!-- Screenshot Title & Tag Extractor -->
+      <div class="ocr-box" id="ocrDropZone">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <div style="font-size:13.5px;font-weight:700;">Auto-Extract Titles &amp; Tags from Search Screenshot</div>
+            <div style="font-size:12px;color:var(--muted);">Upload a screenshot or press <strong>Ctrl+V</strong> to paste — separates <strong>Popular now</strong> vs <strong>Other</strong> suggestions</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="ocrFileInput" type="file" accept="image/*" style="display:none;" />
+            <button class="btn-secondary btn-sm" id="ocrPickBtn" type="button">Upload Screenshot</button>
+          </div>
+        </div>
+
+        <div class="alert error" id="ocrError" style="margin-top:0;"></div>
+
+        <div id="ocrResultsWrap" style="display:none;gap:12px;">
+          <div class="ocr-split">
+            <div class="ocr-panel popular">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span style="font-size:12.5px;font-weight:700;color:#fcd34d;">Popular Now (<span id="ocrPopCount">0</span>)</span>
+                <button class="btn-secondary btn-sm" id="copyPopularBtn" type="button">Copy Popular</button>
+              </div>
+              <div class="ocr-list" id="ocrPopularList"></div>
+            </div>
+
+            <div class="ocr-panel">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span style="font-size:12.5px;font-weight:700;color:#cbd5e1;">Other Suggestions (<span id="ocrOtherCount">0</span>)</span>
+                <button class="btn-secondary btn-sm" id="copyOtherBtn" type="button">Copy Others</button>
+              </div>
+              <div class="ocr-list" id="ocrOtherList"></div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="btn-secondary btn-sm" id="copyAllTitlesBtn" type="button">Copy All Titles</button>
+            <button class="btn-secondary btn-sm" id="copyCommaTagsBtn" type="button">Copy as Comma Tags</button>
+            <button class="btn-secondary btn-sm" id="copyHashtagsBtn" type="button">Copy as #Hashtags</button>
+            <button class="btn-primary btn-sm" id="applyOcrToPostBtn" type="button">Apply Popular Title &amp; All Tags to Post</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: grid; gap: 14px;">
+        <div>
+          <label for="fbTitle">Facebook Video Title</label>
+          <input id="fbTitle" type="text" placeholder="Auto-filled when you fetch a YouTube link (or enter custom title)" />
+        </div>
+
+        <div>
+          <label for="fbDescription">Facebook Description</label>
+          <textarea id="fbDescription" placeholder="Enter your custom video description..."></textarea>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="fbTags">Tags (comma-separated &rarr; #hashtags + custom_labels)</label>
+            <input id="fbTags" type="text" placeholder="e.g. wwe, raw, bigg boss today" />
+            <div class="hashtag-list" id="hashtagPreview"></div>
+            <label class="checkbox-row" style="margin-top:6px;">
+              <input id="sendCustomLabels" type="checkbox" checked />
+              Attach plain-text tags as Facebook video <code>custom_labels</code>
+            </label>
+          </div>
+          <div>
+            <label for="fbVisibility">Publish Mode</label>
+            <select id="fbVisibility">
+              <option value="publish">Publish immediately on Page</option>
+              <option value="draft">Save as Draft (unpublished)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Official Facebook Topic Tags (content_tags) -->
+        <div style="padding:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;display:grid;gap:10px;">
+          <div>
+            <label for="topicQuery" style="margin-bottom:4px;">Facebook Video Topic Tags (<code>content_tags</code> — optional)</label>
+            <div class="row-inline">
+              <input id="topicQuery" type="text" placeholder="Search Facebook topics (e.g. wwe, bigg boss, cricket)..." />
+              <button class="btn-secondary btn-sm" id="searchTopicsBtn" type="button">Find FB Topics</button>
+            </div>
+          </div>
+          <div class="hashtag-list" id="topicSearchResults" style="margin-top:0;"></div>
+          <div id="selectedTopicsWrap" style="display:none;gap:6px;">
+            <span style="font-size:12px;color:var(--muted);font-weight:600;">Selected Facebook Topics:</span>
+            <div class="hashtag-list" id="selectedTopicsList" style="margin-top:0;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: Download & Upload -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="step-title"><span class="step-num">3</span> Download &amp; Upload</h2>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn-secondary" id="downloadOnlyBtn" type="button">Download 1080p MP4 Only</button>
+        <button class="btn-primary" id="downloadAndUploadBtn" type="button">Download 1080p &amp; Upload to Facebook Page</button>
+      </div>
+
+      <details>
+        <summary>Or upload an already-downloaded MP4 from downloads/</summary>
+        <div class="row-inline" style="margin-top: 10px;">
+          <select id="localFileSelect">
+            <option value="">Loading local MP4 files...</option>
+          </select>
+          <button class="btn-secondary" id="refreshFilesBtn" type="button">Refresh</button>
+          <button class="btn-primary" id="uploadExistingBtn" type="button">Upload Selected MP4</button>
+        </div>
+      </details>
+
+      <div class="progress-box" id="progressBox">
+        <div style="font-size: 13px; font-weight: 600;" id="jobMessage">Working...</div>
+        <div class="bar-wrap" id="dlBarWrap">
+          <div class="bar-label">
+            <span>YouTube 1080p Download</span>
+            <span id="dlPctLabel">0%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill dl" id="dlBarFill"></div></div>
+        </div>
+        <div class="bar-wrap" id="fbBarWrap">
+          <div class="bar-label">
+            <span>Facebook Page Upload</span>
+            <span id="fbPctLabel">0%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill fb" id="fbBarFill"></div></div>
+        </div>
+      </div>
+
+      <div class="alert error" id="jobError"></div>
+      <div class="alert success" id="jobSuccess"></div>
+    </section>
+
+    <!-- Step 4: Facebook Page Content Overview -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="step-title"><span class="step-num">4</span> <span id="fbContentHeading">Facebook Page Content Status</span></h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="ws-pill" id="wsStatusPill" title="Live WebSocket auto-update status">
+            <span class="dot" id="wsStatusDot"></span>
+            <span id="wsStatusText">Connecting Socket...</span>
+          </div>
+          <button class="btn-secondary btn-sm" id="refreshFbVideosBtn" type="button">Refresh from Facebook</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Total Uploaded</div>
+          <div class="stat-value" id="statTotal">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Published</div>
+          <div class="stat-value ok" id="statPublished">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">In Progress</div>
+          <div class="stat-value prog" id="statInProgress">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Drafts</div>
+          <div class="stat-value draft" id="statDraft">-</div>
+        </div>
+      </div>
+
+      <div class="analytics-grid">
+        <div class="stat-box">
+          <div class="stat-label">Page Followers</div>
+          <div class="stat-value" id="statFollowers">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Video Views</div>
+          <div class="stat-value views" id="statTotalViews">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Post Views</div>
+          <div class="stat-value" id="statPostViews">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Likes</div>
+          <div class="stat-value likes" id="statTotalLikes">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Comments</div>
+          <div class="stat-value" id="statTotalComments">-</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Uploaded Today</div>
+          <div class="stat-value" id="statTodayUploads">-</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;" id="statTodayUploadViews">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Uploaded Last 24h</div>
+          <div class="stat-value" id="stat24hUploads">-</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;" id="stat24hUploadViews">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Views Gained Today</div>
+          <div class="stat-value ok" id="statViewsGainToday">-</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;" id="statSinceToday">Tracking live</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Views Gained (Last 1h)</div>
+          <div class="stat-value views" id="statViewsGain1h">-</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;" id="statSince1h">Tracking live</div>
+        </div>
+      </div>
+
+      <!-- Visual Graphs: Hourly & Daily Views -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Hourly Views Graph (Last 12h &bull; IST)</div>
+              <div class="chart-sub" id="hourlyChartSub">Live view growth per hour (IST)</div>
+            </div>
+            <select id="hourlyMetricSelect" style="width:auto;padding:4px 8px;font-size:11.5px;border-radius:8px;">
+              <option value="views_gained">Views Gained</option>
+              <option value="total_views">Total Views</option>
+              <option value="uploads">Uploads</option>
+            </select>
+          </div>
+          <svg class="chart-svg" id="hourlyChartSvg" viewBox="0 0 420 185" preserveAspectRatio="none"></svg>
+          <div class="chart-tooltip" id="hourlyTooltip"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Daily Views Graph (Last 7 Days &bull; IST)</div>
+              <div class="chart-sub" id="dailyChartSub">Daily view growth &amp; uploads (IST)</div>
+            </div>
+            <select id="dailyMetricSelect" style="width:auto;padding:4px 8px;font-size:11.5px;border-radius:8px;">
+              <option value="views_gained">Views Gained</option>
+              <option value="upload_views">Views on Day's Uploads</option>
+              <option value="uploads">Uploads Count</option>
+            </select>
+          </div>
+          <svg class="chart-svg" id="dailyChartSvg" viewBox="0 0 420 185" preserveAspectRatio="none"></svg>
+          <div class="chart-tooltip" id="dailyTooltip"></div>
+        </div>
+      </div>
+
+      <!-- Live View Update Feed (YouTube Studio-style Realtime Graph + Changes Log) -->
+      <div class="chart-card" style="margin-bottom:14px;">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title" style="display:flex;align-items:center;gap:8px;">
+              <span class="dot ok" style="width:9px;height:9px;box-shadow:0 0 8px rgba(34,197,94,0.8);"></span>
+              Live View Update Feed (IST &mdash; Changes Only)
+            </div>
+            <div class="chart-sub" id="liveFeedSub">Logs only when a new API / Socket check finds updated views (IST)</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <select id="liveFeedChartMetric" style="width:auto;padding:4px 8px;font-size:11.5px;border-radius:8px;">
+              <option value="delta">Realtime Bars (+Views)</option>
+              <option value="total">Total Views Trend</option>
+            </select>
+            <button class="btn-secondary btn-sm" id="clearViewLogBtn" type="button">Clear Log</button>
+          </div>
+        </div>
+        <div style="position:relative;margin-bottom:6px;">
+          <svg class="chart-svg" id="liveFeedSvg" viewBox="0 0 800 165" preserveAspectRatio="none" style="height:165px;"></svg>
+          <div class="chart-tooltip" id="liveFeedTooltip"></div>
+        </div>
+        <div id="viewUpdatesList" style="display:grid;gap:6px;max-height:220px;overflow-y:auto;">
+          <div style="font-size:12.5px;color:var(--muted);">Waiting for view count changes...</div>
+        </div>
+      </div>
+
+      <!-- Best Hours & Performance Analysis -->
+      <div class="chart-card" style="margin-bottom:14px;">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Best Performing Hours &amp; Content Analysis (IST)</div>
+            <div class="chart-sub" id="perfAnalysisSub">Shows which posting hours &amp; weekdays in IST get the highest views and engagement</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <select id="perfDatePreset" style="width:auto;padding:4px 8px;font-size:11.5px;border-radius:8px;">
+              <option value="all">All Dates</option>
+              <option value="today">Today (IST)</option>
+              <option value="yesterday">Yesterday (IST)</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="30d">Last 30 Days</option>
+              <option value="custom">Custom Date</option>
+            </select>
+            <input id="perfDatePicker" type="date" title="Filter analysis by IST date" style="width:auto;padding:4px 8px;font-size:11.5px;border-radius:8px;color-scheme:dark;" />
+            <select id="perfMetricSelect" style="width:auto;padding:4px 8px;font-size:11.5px;border-radius:8px;">
+              <option value="avg_views">Avg Views / Video</option>
+              <option value="total_views">Total Views</option>
+              <option value="engagement_rate">Engagement Rate %</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="stats-grid" style="margin-bottom:4px;">
+          <div class="stat-box" style="background:#0d1320;">
+            <div class="stat-label">Best Posting Hour</div>
+            <div class="stat-value likes" id="statBestPostHour">-</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;" id="statBestPostHourSub">-</div>
+          </div>
+          <div class="stat-box" style="background:#0d1320;">
+            <div class="stat-label">Peak Watch-Growth Hour</div>
+            <div class="stat-value views" id="statBestWatchHour">-</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;" id="statBestWatchHourSub">-</div>
+          </div>
+          <div class="stat-box" style="background:#0d1320;">
+            <div class="stat-label">Best Day to Post</div>
+            <div class="stat-value ok" id="statBestWeekday">-</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;" id="statBestWeekdaySub">-</div>
+          </div>
+          <div class="stat-box" style="background:#0d1320;">
+            <div class="stat-label">Avg Views &amp; Engagement</div>
+            <div class="stat-value" id="statAvgViewsPerVideo">-</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;" id="statEngagementRate">-</div>
+          </div>
+        </div>
+
+        <div style="position:relative;">
+          <svg class="chart-svg" id="perfHourSvg" viewBox="0 0 800 190" preserveAspectRatio="none"></svg>
+          <div class="chart-tooltip" id="perfHourTooltip"></div>
+        </div>
+
+        <div>
+          <div style="font-size:12.5px;font-weight:700;color:#cbd5e1;margin-bottom:6px;">Top 5 Performing Videos (By Views)</div>
+          <div id="topVideosList" style="display:grid;gap:6px;"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+        <div class="filter-tabs" id="fbFilterTabs" style="margin-bottom:0;">
+          <button class="tab-btn active" data-filter="all" type="button">All</button>
+          <button class="tab-btn" data-filter="today" type="button">Today</button>
+          <button class="tab-btn" data-filter="last_24h" type="button">Last 24h</button>
+          <button class="tab-btn" data-filter="published" type="button">Published</button>
+          <button class="tab-btn" data-filter="in_progress" type="button">In Progress</button>
+          <button class="tab-btn" data-filter="draft" type="button">Drafts</button>
+        </div>
+        <select id="fbSortSelect" style="width:auto;min-width:165px;padding:6px 10px;font-size:12.5px;border-radius:999px;">
+          <option value="newest">Sort: Newest First</option>
+          <option value="views">Sort: Most Views</option>
+          <option value="likes">Sort: Most Likes</option>
+          <option value="comments">Sort: Most Comments</option>
+        </select>
+      </div>
+
+      <div class="alert error" id="fbVideosError"></div>
+      <div class="fb-video-list" id="fbVideoList">
+        <div style="color: var(--muted); font-size: 13px;">Loading Page videos from Facebook...</div>
+      </div>
+    </section>
+
+    <footer style="text-align:center;font-size:12.5px;color:var(--muted);padding-top:6px;">
+      <a href="/privacy-policy" target="_blank" style="color:var(--muted);">Privacy Policy</a>
+      &nbsp;&bull;&nbsp;
+      <a href="/data-deletion" target="_blank" style="color:var(--muted);">User Data Deletion</a>
+    </footer>
+  </div>
+
+  <script>
+    const els = {
+      fbStatusDot: document.getElementById("fbStatusDot"),
+      fbStatusText: document.getElementById("fbStatusText"),
+      dbStatusDot: document.getElementById("dbStatusDot"),
+      dbStatusText: document.getElementById("dbStatusText"),
+      totalPagesBadge: document.getElementById("totalPagesBadge"),
+      pageSelect: document.getElementById("pageSelect"),
+      fbContentHeading: document.getElementById("fbContentHeading"),
+      ytUrl: document.getElementById("ytUrl"),
+      strict1080: document.getElementById("strict1080"),
+      fetchBtn: document.getElementById("fetchBtn"),
+      fetchError: document.getElementById("fetchError"),
+      videoMeta: document.getElementById("videoMeta"),
+      metaTitle: document.getElementById("metaTitle"),
+      metaBadges: document.getElementById("metaBadges"),
+      fbTitle: document.getElementById("fbTitle"),
+      fbDescription: document.getElementById("fbDescription"),
+      fbTags: document.getElementById("fbTags"),
+      fbVisibility: document.getElementById("fbVisibility"),
+      hashtagPreview: document.getElementById("hashtagPreview"),
+      clearMetaBtn: document.getElementById("clearMetaBtn"),
+      downloadOnlyBtn: document.getElementById("downloadOnlyBtn"),
+      downloadAndUploadBtn: document.getElementById("downloadAndUploadBtn"),
+      localFileSelect: document.getElementById("localFileSelect"),
+      refreshFilesBtn: document.getElementById("refreshFilesBtn"),
+      uploadExistingBtn: document.getElementById("uploadExistingBtn"),
+      progressBox: document.getElementById("progressBox"),
+      jobMessage: document.getElementById("jobMessage"),
+      dlBarWrap: document.getElementById("dlBarWrap"),
+      dlBarFill: document.getElementById("dlBarFill"),
+      dlPctLabel: document.getElementById("dlPctLabel"),
+      fbBarWrap: document.getElementById("fbBarWrap"),
+      fbBarFill: document.getElementById("fbBarFill"),
+      fbPctLabel: document.getElementById("fbPctLabel"),
+      jobError: document.getElementById("jobError"),
+      jobSuccess: document.getElementById("jobSuccess"),
+      recheckEnvBtn: document.getElementById("recheckEnvBtn"),
+      pollIntervalSelect: document.getElementById("pollIntervalSelect"),
+      openTokenPanelBtn: document.getElementById("openTokenPanelBtn"),
+      closeTokenPanelBtn: document.getElementById("closeTokenPanelBtn"),
+      cancelFbTokenBtn: document.getElementById("cancelFbTokenBtn"),
+      tokenUpdatePanel: document.getElementById("tokenUpdatePanel"),
+      fbTokenInput: document.getElementById("fbTokenInput"),
+      toggleTokenVisBtn: document.getElementById("toggleTokenVisBtn"),
+      fbAppIdInput: document.getElementById("fbAppIdInput"),
+      fbAppSecretInput: document.getElementById("fbAppSecretInput"),
+      saveFbTokenBtn: document.getElementById("saveFbTokenBtn"),
+      fbTokenAppHint: document.getElementById("fbTokenAppHint"),
+      tokenUpdateError: document.getElementById("tokenUpdateError"),
+      tokenUpdateSuccess: document.getElementById("tokenUpdateSuccess"),
+      fbEnvBanner: document.getElementById("fbEnvBanner"),
+      refreshFbVideosBtn: document.getElementById("refreshFbVideosBtn"),
+      statTotal: document.getElementById("statTotal"),
+      statPublished: document.getElementById("statPublished"),
+      statInProgress: document.getElementById("statInProgress"),
+      statDraft: document.getElementById("statDraft"),
+      statFollowers: document.getElementById("statFollowers"),
+      statTotalViews: document.getElementById("statTotalViews"),
+      statPostViews: document.getElementById("statPostViews"),
+      statTotalLikes: document.getElementById("statTotalLikes"),
+      statTotalComments: document.getElementById("statTotalComments"),
+      statTodayUploads: document.getElementById("statTodayUploads"),
+      statTodayUploadViews: document.getElementById("statTodayUploadViews"),
+      stat24hUploads: document.getElementById("stat24hUploads"),
+      stat24hUploadViews: document.getElementById("stat24hUploadViews"),
+      statViewsGainToday: document.getElementById("statViewsGainToday"),
+      statSinceToday: document.getElementById("statSinceToday"),
+      statViewsGain1h: document.getElementById("statViewsGain1h"),
+      statSince1h: document.getElementById("statSince1h"),
+      wsStatusDot: document.getElementById("wsStatusDot"),
+      wsStatusText: document.getElementById("wsStatusText"),
+      hourlyMetricSelect: document.getElementById("hourlyMetricSelect"),
+      dailyMetricSelect: document.getElementById("dailyMetricSelect"),
+      hourlyChartSvg: document.getElementById("hourlyChartSvg"),
+      dailyChartSvg: document.getElementById("dailyChartSvg"),
+      hourlyTooltip: document.getElementById("hourlyTooltip"),
+      dailyTooltip: document.getElementById("dailyTooltip"),
+      hourlyChartSub: document.getElementById("hourlyChartSub"),
+      dailyChartSub: document.getElementById("dailyChartSub"),
+      clearViewLogBtn: document.getElementById("clearViewLogBtn"),
+      liveFeedSub: document.getElementById("liveFeedSub"),
+      liveFeedChartMetric: document.getElementById("liveFeedChartMetric"),
+      liveFeedSvg: document.getElementById("liveFeedSvg"),
+      liveFeedTooltip: document.getElementById("liveFeedTooltip"),
+      viewUpdatesList: document.getElementById("viewUpdatesList"),
+      perfAnalysisSub: document.getElementById("perfAnalysisSub"),
+      perfDatePreset: document.getElementById("perfDatePreset"),
+      perfDatePicker: document.getElementById("perfDatePicker"),
+      perfMetricSelect: document.getElementById("perfMetricSelect"),
+      statBestPostHour: document.getElementById("statBestPostHour"),
+      statBestPostHourSub: document.getElementById("statBestPostHourSub"),
+      statBestWatchHour: document.getElementById("statBestWatchHour"),
+      statBestWatchHourSub: document.getElementById("statBestWatchHourSub"),
+      statBestWeekday: document.getElementById("statBestWeekday"),
+      statBestWeekdaySub: document.getElementById("statBestWeekdaySub"),
+      statAvgViewsPerVideo: document.getElementById("statAvgViewsPerVideo"),
+      statEngagementRate: document.getElementById("statEngagementRate"),
+      perfHourSvg: document.getElementById("perfHourSvg"),
+      perfHourTooltip: document.getElementById("perfHourTooltip"),
+      topVideosList: document.getElementById("topVideosList"),
+      fbFilterTabs: document.getElementById("fbFilterTabs"),
+      fbSortSelect: document.getElementById("fbSortSelect"),
+      fbVideosError: document.getElementById("fbVideosError"),
+      fbVideoList: document.getElementById("fbVideoList"),
+      ocrDropZone: document.getElementById("ocrDropZone"),
+      ocrFileInput: document.getElementById("ocrFileInput"),
+      ocrPickBtn: document.getElementById("ocrPickBtn"),
+      ocrError: document.getElementById("ocrError"),
+      ocrResultsWrap: document.getElementById("ocrResultsWrap"),
+      ocrPopCount: document.getElementById("ocrPopCount"),
+      ocrOtherCount: document.getElementById("ocrOtherCount"),
+      ocrPopularList: document.getElementById("ocrPopularList"),
+      ocrOtherList: document.getElementById("ocrOtherList"),
+      copyPopularBtn: document.getElementById("copyPopularBtn"),
+      copyOtherBtn: document.getElementById("copyOtherBtn"),
+      copyAllTitlesBtn: document.getElementById("copyAllTitlesBtn"),
+      copyCommaTagsBtn: document.getElementById("copyCommaTagsBtn"),
+      copyHashtagsBtn: document.getElementById("copyHashtagsBtn"),
+      applyOcrToPostBtn: document.getElementById("applyOcrToPostBtn"),
+      sendCustomLabels: document.getElementById("sendCustomLabels"),
+      topicQuery: document.getElementById("topicQuery"),
+      searchTopicsBtn: document.getElementById("searchTopicsBtn"),
+      topicSearchResults: document.getElementById("topicSearchResults"),
+      selectedTopicsWrap: document.getElementById("selectedTopicsWrap"),
+      selectedTopicsList: document.getElementById("selectedTopicsList"),
+    };
+
+    let lastOcrData = { popular: [], others: [], all_suggestions: [], all_hashtags: [] };
+    let selectedTopics = [];  // [{id, name}]
+
+    let activePollTimer = null;
+    let fbContentPollTimer = null;
+    let analyticsSocket = null;
+    let wsReconnectTimer = null;
+    let currentFilter = "all";
+    let currentSort = "newest";
+    let cachedFbData = { active_jobs: [], videos: [], charts: { hourly: [], daily: [] } };
+
+    function formatDuration(sec) {
+      if (!sec && sec !== 0) return "Unknown";
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const pad = (n) => String(n).padStart(2, "0");
+      return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderHashtagPreview() {
+      const raw = els.fbTags.value || "";
+      const items = raw.split(/[,;\n]+/).map((t) => t.trim()).filter(Boolean);
+      const seen = new Set();
+      const chips = [];
+      for (const item of items) {
+        const cleaned = item.replace(/^#+/, "").replace(/[^A-Za-z0-9_]/g, "");
+        if (!cleaned) continue;
+        const tag = `#${cleaned}`;
+        if (!seen.has(tag.toLowerCase())) {
+          seen.add(tag.toLowerCase());
+          chips.push(`<span class="hashtag-chip">${escapeHtml(tag)}</span>`);
+        }
+      }
+      els.hashtagPreview.innerHTML = chips.join("");
+    }
+
+    async function refreshFacebookStatus() {
+      const pill = document.getElementById("fbStatusPill");
+      els.fbStatusDot.className = "dot";
+      els.fbStatusText.textContent = "Checking .env...";
+      pill.title = "Checking graph.facebook.com using .env...";
+      els.fbEnvBanner.classList.remove("visible");
+      try {
+        const res = await fetch("/api/fb/status");
+        const data = await res.json();
+        const db = data.db_status || {};
+        if (db.connected && els.dbStatusDot && els.dbStatusText) {
+          els.dbStatusDot.className = "dot ok";
+          const c = db.counts || {};
+          els.dbStatusText.textContent = `MongoDB • ${Number(c.snapshots || 0)} snaps`;
+          els.dbStatusText.parentElement.title = `MongoDB Atlas (${db.db_name}) • ${c.snapshots || 0} snapshots • ${c.view_events || 0} view events`;
+        } else if (db.configured && els.dbStatusDot && els.dbStatusText) {
+          els.dbStatusDot.className = "dot err";
+          els.dbStatusText.textContent = "MongoDB Error";
+          els.dbStatusText.parentElement.title = db.error || "MongoDB connection failed";
+        } else if (els.dbStatusText) {
+          els.dbStatusDot.className = "dot";
+          els.dbStatusText.textContent = "Local JSON";
+        }
+        if (data.connected) {
+          els.fbStatusDot.className = "dot ok";
+          const expLabel = (data.token_expiry || {}).label;
+          els.fbStatusText.textContent = expLabel
+            ? `Active: ${data.page_name} • ${expLabel}`
+            : `Active: ${data.page_name} (${data.page_id})`;
+          pill.title = expLabel
+            ? `Page ID: ${data.page_id} | Token: ${expLabel}`
+            : "Connected to Facebook Graph API via .env";
+          els.downloadAndUploadBtn.textContent = `Download 1080p & Upload to ${data.page_name}`;
+          els.fbContentHeading.textContent = `Facebook Page Content Status — ${data.page_name}`;
+          if (data.app_id && !els.fbAppIdInput.value) {
+            els.fbAppIdInput.value = data.app_id;
+          }
+          els.fbTokenAppHint.textContent = data.has_app_credentials
+            ? "App ID + Secret saved in .env (new User tokens auto-extend to 60 days / Page tokens never expire)."
+            : "Optional: enter App ID + App Secret to extend 1-hour tokens automatically.";
+        } else {
+          els.fbStatusDot.className = "dot err";
+          pill.title = data.error || "Unknown error";
+          els.fbEnvBanner.textContent = data.error || "Facebook connection error.";
+          els.fbEnvBanner.classList.add("visible");
+          if (!data.configured) {
+            els.fbStatusText.textContent = "Missing .env Credentials";
+          } else if (data.error_type === "network") {
+            els.fbStatusText.textContent = "FB Network Timeout (Click to Retry)";
+          } else {
+            els.fbStatusText.textContent = ".env Token Error — Click Update Token";
+          }
+        }
+      } catch (err) {
+        els.fbStatusDot.className = "dot err";
+        els.fbStatusText.textContent = "FB Check Failed (Click to Retry)";
+        pill.title = err.message || "Request failed";
+        els.fbEnvBanner.textContent = err.message || "Request failed";
+        els.fbEnvBanner.classList.add("visible");
+      }
+    }
+    document.getElementById("fbStatusPill").style.cursor = "pointer";
+    document.getElementById("fbStatusPill").addEventListener("click", refreshFacebookStatus);
+
+    function setTokenPanelOpen(open) {
+      els.tokenUpdatePanel.style.display = open ? "block" : "none";
+      els.tokenUpdateError.classList.remove("visible");
+      els.tokenUpdateSuccess.classList.remove("visible");
+      if (open) {
+        els.fbTokenInput.focus();
+      }
+    }
+
+    els.openTokenPanelBtn.addEventListener("click", () => {
+      const isHidden = els.tokenUpdatePanel.style.display === "none";
+      setTokenPanelOpen(isHidden);
+    });
+    els.closeTokenPanelBtn.addEventListener("click", () => setTokenPanelOpen(false));
+    els.cancelFbTokenBtn.addEventListener("click", () => setTokenPanelOpen(false));
+
+    els.toggleTokenVisBtn.addEventListener("click", () => {
+      const isPwd = els.fbTokenInput.type === "password";
+      els.fbTokenInput.type = isPwd ? "text" : "password";
+      els.toggleTokenVisBtn.textContent = isPwd ? "Hide" : "Show";
+    });
+
+    els.saveFbTokenBtn.addEventListener("click", async () => {
+      const token = els.fbTokenInput.value.trim();
+      els.tokenUpdateError.classList.remove("visible");
+      els.tokenUpdateSuccess.classList.remove("visible");
+      if (!token) {
+        els.tokenUpdateError.textContent = "Please paste a Facebook access token first.";
+        els.tokenUpdateError.classList.add("visible");
+        return;
+      }
+
+      els.saveFbTokenBtn.disabled = true;
+      els.saveFbTokenBtn.textContent = "Verifying...";
+      try {
+        const res = await fetch("/api/fb/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            token,
+            app_id: els.fbAppIdInput.value.trim(),
+            app_secret: els.fbAppSecretInput.value.trim(),
+            page_id: els.pageSelect.value || "",
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "Failed to update Facebook token.");
+        }
+
+        els.fbTokenInput.value = "";
+        els.fbAppSecretInput.value = "";
+        els.fbTokenInput.type = "password";
+        els.toggleTokenVisBtn.textContent = "Show";
+
+        const expText = (data.token_expiry || {}).label ? ` • ${(data.token_expiry || {}).label}` : "";
+        const extNote = data.extended_with_app ? " (auto-extended with App credentials)" : "";
+        els.tokenUpdateSuccess.textContent = `Saved! Active Page: ${data.page_name} (${data.total_pages} pages found)${expText}${extNote}`;
+        els.tokenUpdateSuccess.classList.add("visible");
+
+        await Promise.all([refreshFacebookPages(), refreshFacebookStatus(), refreshFacebookVideos()]);
+        setTimeout(() => setTokenPanelOpen(false), 1800);
+      } catch (err) {
+        els.tokenUpdateError.textContent = err.message || "Token update failed.";
+        els.tokenUpdateError.classList.add("visible");
+      } finally {
+        els.saveFbTokenBtn.disabled = false;
+        els.saveFbTokenBtn.textContent = "Verify & Save Token";
+      }
+    });
+
+    async function refreshLocalFiles() {
+      try {
+        const res = await fetch("/api/downloads");
+        const data = await res.json();
+        if (!data.files.length) {
+          els.localFileSelect.innerHTML = `<option value="">No MP4 files in downloads/ yet</option>`;
+          return;
+        }
+        els.localFileSelect.innerHTML = data.files
+          .map((f) => `<option value="${escapeHtml(f.name)}">${escapeHtml(f.name)} (${escapeHtml(f.size)})</option>`)
+          .join("");
+      } catch {
+        els.localFileSelect.innerHTML = `<option value="">Failed to load files</option>`;
+      }
+    }
+
+    async function fetchYouTubeInfo() {
+      const url = els.ytUrl.value.trim();
+      els.fetchError.classList.remove("visible");
+      if (!url) {
+        els.fetchError.textContent = "Please paste a YouTube video link first.";
+        els.fetchError.classList.add("visible");
+        return;
+      }
+
+      els.fetchBtn.disabled = true;
+      els.fetchBtn.textContent = "Fetching...";
+      try {
+        const res = await fetch("/api/youtube/fetch", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url, strict_1080: els.strict1080.checked }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "Failed to fetch YouTube video.");
+        }
+
+        const v = data.video;
+        els.metaTitle.textContent = v.title;
+        const fpsText = v.fps ? ` @ ${Math.round(v.fps)}fps` : "";
+        els.metaBadges.innerHTML = [
+          `<span class="badge hd">${v.has_1080p ? "Full HD 1080p" : `Max ${v.max_available_height || "?"}p`} (${escapeHtml(v.resolution)}${fpsText})</span>`,
+          `<span class="badge">Channel: ${escapeHtml(v.channel)}</span>`,
+          `<span class="badge">Duration: ${formatDuration(v.duration_seconds)}</span>`,
+          `<span class="badge">Est. Size: ${escapeHtml(v.filesize_text)}</span>`,
+          `<span class="badge">Video: ${escapeHtml(v.vcodec || "?")} | Audio: ${escapeHtml(v.acodec || "?")}</span>`,
+        ].join("");
+        els.videoMeta.classList.add("visible");
+
+        // Auto-populate customizable Facebook fields
+        els.fbTitle.value = v.title || "";
+        els.fbDescription.value = v.description || "";
+        els.fbTags.value = (v.tags || []).slice(0, 10).join(", ");
+        renderHashtagPreview();
+      } catch (err) {
+        els.fetchError.textContent = err.message;
+        els.fetchError.classList.add("visible");
+      } finally {
+        els.fetchBtn.disabled = false;
+        els.fetchBtn.textContent = "Fetch Video";
+      }
+    }
+
+    function setButtonsDisabled(disabled) {
+      els.downloadOnlyBtn.disabled = disabled;
+      els.downloadAndUploadBtn.disabled = disabled;
+      els.uploadExistingBtn.disabled = disabled;
+    }
+
+    async function startJob(mode) {
+      if (activePollTimer) clearInterval(activePollTimer);
+      els.jobError.classList.remove("visible");
+      els.jobSuccess.classList.remove("visible");
+
+      const payload = {
+        mode,
+        url: els.ytUrl.value.trim(),
+        local_filename: els.localFileSelect.value,
+        strict_1080: els.strict1080.checked,
+        title: els.fbTitle.value.trim(),
+        description: els.fbDescription.value,
+        tags: els.fbTags.value,
+        content_tags: selectedTopics.map((t) => t.id),
+        send_custom_labels: els.sendCustomLabels.checked,
+        published: els.fbVisibility.value === "publish",
+      };
+
+      setButtonsDisabled(true);
+      els.progressBox.classList.add("visible");
+      els.dlBarWrap.style.display = mode === "upload_existing" ? "none" : "grid";
+      els.fbBarWrap.style.display = mode === "download" ? "none" : "grid";
+      els.dlBarFill.style.width = "0%";
+      els.fbBarFill.style.width = "0%";
+      els.dlPctLabel.textContent = "0%";
+      els.fbPctLabel.textContent = "0%";
+      els.jobMessage.textContent = "Starting...";
+
+      try {
+        const res = await fetch("/api/jobs/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "Could not start job.");
+        }
+
+        const jobId = data.job_id;
+        activePollTimer = setInterval(async () => {
+          try {
+            const pollRes = await fetch(`/api/jobs/${jobId}`);
+            const pollData = await pollRes.json();
+            if (!pollData.ok) return;
+            const job = pollData.job;
+
+            els.jobMessage.textContent = job.message || "Working...";
+            const dlPct = Number(job.download_pct || 0);
+            els.dlBarFill.style.width = `${dlPct}%`;
+            els.dlPctLabel.textContent = job.download_speed ? `${dlPct}% (${job.download_speed})` : `${dlPct}%`;
+
+            const fbPct = Number(job.upload_pct || 0);
+            els.fbBarFill.style.width = `${fbPct}%`;
+            els.fbPctLabel.textContent = job.upload_total
+              ? `${fbPct}% (${job.upload_sent} / ${job.upload_total})`
+              : `${fbPct}%`;
+
+            if (job.stage === "done") {
+              clearInterval(activePollTimer);
+              activePollTimer = null;
+              setButtonsDisabled(false);
+              refreshLocalFiles();
+
+              const r = job.result;
+              let html = `
+                <strong>Done!</strong><br>
+                File: <code>${escapeHtml(r.file_name)}</code> (${escapeHtml(r.file_size)}, ${escapeHtml(r.resolution)}, Video=${r.has_video ? "OK" : "MISSING"}, Audio=${r.has_audio ? "OK" : "MISSING"})<br>
+                Saved to: <code>${escapeHtml(r.output_path)}</code>
+              `;
+              if (r.facebook) {
+                html += `
+                  <div class="result-links">
+                    <a href="${escapeHtml(r.facebook.post_url)}" target="_blank" rel="noopener noreferrer">
+                      Open on Facebook (${r.facebook.published ? "Published" : "Draft"})
+                    </a>
+                  </div>
+                `;
+              }
+              els.jobSuccess.innerHTML = html;
+              els.jobSuccess.classList.add("visible");
+              refreshFacebookVideos();
+            } else if (job.stage === "error") {
+              clearInterval(activePollTimer);
+              activePollTimer = null;
+              setButtonsDisabled(false);
+              els.jobError.textContent = job.error || "Operation failed.";
+              els.jobError.classList.add("visible");
+            }
+          } catch {
+            // Keep polling on transient error
+          }
+        }, 450);
+      } catch (err) {
+        setButtonsDisabled(false);
+        els.progressBox.classList.remove("visible");
+        els.jobError.textContent = err.message;
+        els.jobError.classList.add("visible");
+      }
+    }
+
+    function renderSelectedTopics() {
+      if (!selectedTopics.length) {
+        els.selectedTopicsWrap.style.display = "none";
+        els.selectedTopicsList.innerHTML = "";
+        return;
+      }
+      els.selectedTopicsWrap.style.display = "grid";
+      els.selectedTopicsList.innerHTML = selectedTopics
+        .map(
+          (t) =>
+            `<button type="button" class="hashtag-chip" style="cursor:pointer;border-color:rgba(34,197,94,0.5);background:rgba(34,197,94,0.16);color:#86efac;" data-remove-topic="${escapeHtml(t.id)}">${escapeHtml(t.name)} (${escapeHtml(t.id)}) &times;</button>`
+        )
+        .join("");
+    }
+
+    async function searchFbTopics() {
+      const q = els.topicQuery.value.trim();
+      if (!q) return;
+      els.searchTopicsBtn.disabled = true;
+      els.searchTopicsBtn.textContent = "Searching...";
+      try {
+        const res = await fetch(`/api/fb/topics?q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "Failed to search topics.");
+        }
+        if (!data.topics.length) {
+          els.topicSearchResults.innerHTML = `<span style="font-size:12px;color:var(--muted);">No matching Facebook topics found.</span>`;
+          return;
+        }
+        els.topicSearchResults.innerHTML = data.topics
+          .map((t) => {
+            const aud = t.audience ? ` • ${Math.round(Number(t.audience) / 1000000)}M` : "";
+            return `<button type="button" class="hashtag-chip" style="cursor:pointer;" data-add-topic-id="${escapeHtml(t.id)}" data-add-topic-name="${escapeHtml(t.name)}">+ ${escapeHtml(t.name)}${escapeHtml(aud)}</button>`;
+          })
+          .join("");
+      } catch (err) {
+        els.topicSearchResults.innerHTML = `<span style="font-size:12px;color:var(--err);">${escapeHtml(err.message)}</span>`;
+      } finally {
+        els.searchTopicsBtn.disabled = false;
+        els.searchTopicsBtn.textContent = "Find FB Topics";
+      }
+    }
+
+    els.searchTopicsBtn.addEventListener("click", searchFbTopics);
+    els.topicQuery.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") searchFbTopics();
+    });
+    els.topicSearchResults.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-add-topic-id]");
+      if (!btn) return;
+      const id = btn.dataset.addTopicId;
+      const name = btn.dataset.addTopicName;
+      if (!selectedTopics.some((t) => t.id === id)) {
+        selectedTopics.push({ id, name });
+        renderSelectedTopics();
+      }
+    });
+    els.selectedTopicsList.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-remove-topic]");
+      if (!btn) return;
+      const id = btn.dataset.removeTopic;
+      selectedTopics = selectedTopics.filter((t) => t.id !== id);
+      renderSelectedTopics();
+    });
+
+    els.fetchBtn.addEventListener("click", fetchYouTubeInfo);
+    els.ytUrl.addEventListener("keydown", (e) => { if (e.key === "Enter") fetchYouTubeInfo(); });
+    els.fbTags.addEventListener("input", renderHashtagPreview);
+    els.clearMetaBtn.addEventListener("click", () => {
+      els.fbTitle.value = "";
+      els.fbDescription.value = "";
+      els.fbTags.value = "";
+      selectedTopics = [];
+      els.topicSearchResults.innerHTML = "";
+      renderSelectedTopics();
+      renderHashtagPreview();
+    });
+
+    function formatTimestamp(isoStr) {
+      if (!isoStr) return "Just now";
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return isoStr;
+      return `${d.toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true,
+      })} IST`;
+    }
+
+    function renderFacebookVideos() {
+      const activeJobs = (cachedFbData.active_jobs || []).map((j) => ({
+        isActiveJob: true,
+        title: j.title,
+        state: "in_progress",
+        statusText: j.message || "Uploading...",
+        created_time: "",
+        length_seconds: null,
+        picture_url: "",
+        permalink_url: "",
+        description: `Local job (${j.stage})`,
+      }));
+
+      const remoteVideos = (cachedFbData.videos || []).map((v) => ({
+        isActiveJob: false,
+        ...v,
+        statusText:
+          v.state === "published"
+            ? `Published (${v.video_status})`
+            : v.state === "in_progress"
+            ? `In Progress (${v.video_status})`
+            : v.state === "draft"
+            ? `Draft (${v.video_status})`
+            : `Error (${v.video_status})`,
+      }));
+
+      const sortedRemote = [...remoteVideos].sort((a, b) => {
+        if (currentSort === "views") return (b.views || 0) - (a.views || 0);
+        if (currentSort === "likes") return (b.likes_count || 0) - (a.likes_count || 0);
+        if (currentSort === "comments") return (b.comments_count || 0) - (a.comments_count || 0);
+        return String(b.created_time || "").localeCompare(String(a.created_time || ""));
+      });
+
+      const combined = [...activeJobs, ...sortedRemote];
+      const filtered =
+        currentFilter === "all"
+          ? combined
+          : currentFilter === "today"
+          ? combined.filter((item) => item.uploaded_today)
+          : currentFilter === "last_24h"
+          ? combined.filter((item) => item.uploaded_last_24h)
+          : combined.filter((item) => item.state === currentFilter);
+
+      if (!filtered.length) {
+        els.fbVideoList.innerHTML = `<div style="color: var(--muted); font-size: 13px;">No videos in this category.</div>`;
+        return;
+      }
+
+      els.fbVideoList.innerHTML = filtered
+        .map((item) => {
+          const badgeClass = `state-badge state-${escapeHtml(item.state)}`;
+          const durationText = item.length_seconds ? formatDuration(Math.round(item.length_seconds)) : "";
+          const metaParts = [
+            `<span class="${badgeClass}">${escapeHtml(item.statusText)}</span>`,
+            item.created_time ? `<span>${escapeHtml(formatTimestamp(item.created_time))}</span>` : "",
+            durationText ? `<span>Duration: ${escapeHtml(durationText)}</span>` : "",
+          ]
+            .filter(Boolean)
+            .join("");
+
+          const gain1hBadge = item.views_gain_1h > 0
+            ? `<span class="metric-chip" style="border-color:rgba(56,189,248,0.45);color:#7dd3fc;">+${Number(item.views_gain_1h).toLocaleString()} (1h)</span>`
+            : "";
+          const gainTodayBadge = item.views_gain_today > 0
+            ? `<span class="metric-chip" style="border-color:rgba(74,222,128,0.45);color:#86efac;">+${Number(item.views_gain_today).toLocaleString()} today</span>`
+            : "";
+
+          const analyticsHtml = item.isActiveJob
+            ? ""
+            : `
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+                <span class="metric-chip">Views: ${Number(item.views || 0).toLocaleString()}</span>
+                <span class="metric-chip">Post Views: ${Number(item.post_views || 0).toLocaleString()}</span>
+                <span class="metric-chip">Likes: ${Number(item.likes_count || 0).toLocaleString()}</span>
+                <span class="metric-chip">Comments: ${Number(item.comments_count || 0).toLocaleString()}</span>
+                ${gainTodayBadge}
+                ${gain1hBadge}
+              </div>
+            `;
+
+          const thumbHtml = item.picture_url
+            ? `<img class="fb-thumb" src="${escapeHtml(item.picture_url)}" alt="Thumbnail" />`
+            : `<div class="fb-thumb" style="display:grid;place-items:center;font-size:11px;color:var(--muted);">${item.isActiveJob ? "UPLOADING" : "VIDEO"}</div>`;
+
+          const linkHtml = item.permalink_url
+            ? `<a class="btn-secondary btn-sm" style="text-decoration:none;color:var(--text);" href="${escapeHtml(item.permalink_url)}" target="_blank" rel="noopener noreferrer">View on Facebook</a>`
+            : "";
+
+          const insightsBtnHtml = !item.isActiveJob && item.video_id
+            ? `<button class="btn-secondary btn-sm" type="button" onclick="loadDeepInsights('${escapeHtml(item.video_id)}', this)">Deep Insights</button>`
+            : "";
+
+          return `
+            <div class="fb-item">
+              ${thumbHtml}
+              <div style="min-width:0;">
+                <div class="fb-item-title">${escapeHtml(item.title)}</div>
+                <div class="fb-item-meta">${metaParts}</div>
+                ${analyticsHtml}
+                ${item.description ? `<div class="fb-item-desc">${escapeHtml(item.description)}</div>` : ""}
+                <div id="insights-${escapeHtml(item.video_id || '')}"></div>
+              </div>
+              <div style="display:grid;gap:6px;justify-items:end;">
+                ${linkHtml}
+                ${insightsBtnHtml}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    async function loadDeepInsights(videoId, btn) {
+      const box = document.getElementById(`insights-${videoId}`);
+      if (!box) return;
+      btn.disabled = true;
+      btn.textContent = "Loading...";
+      try {
+        const res = await fetch(`/api/fb/videos/${encodeURIComponent(videoId)}/insights`);
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          box.innerHTML = `<div class="insights-panel" style="color:#fde68a;">${
+            data.missing_permission === "read_insights"
+              ? "Watch-time & impressions require the <code>read_insights</code> permission on your Meta token."
+              : escapeHtml(data.error || "Could not load insights.")
+          }</div>`;
+          return;
+        }
+        const entries = Object.entries(data.metrics || {});
+        if (!entries.length) {
+          box.innerHTML = `<div class="insights-panel">No insights data available yet.</div>`;
+          return;
+        }
+        box.innerHTML = `<div class="insights-panel">${entries
+          .map(([k, info]) => `<div><strong>${escapeHtml(info.title || k)}:</strong> ${escapeHtml(JSON.stringify(info.value))}</div>`)
+          .join("")}</div>`;
+      } catch (err) {
+        box.innerHTML = `<div class="insights-panel">${escapeHtml(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Deep Insights";
+      }
+    }
+
+    function formatCompactNum(n) {
+      const val = Number(n || 0);
+      if (val >= 1000000) return `${(val / 1000000).toFixed(1)}M`;
+      if (val >= 1000) return `${(val / 1000).toFixed(1)}K`;
+      return String(val);
+    }
+
+    function renderBarChart(svgEl, tooltipEl, series, metricKey, colorHex, gradId) {
+      const width = 420;
+      const height = 185;
+      const padL = 42;
+      const padR = 10;
+      const padT = 22;
+      const padB = 28;
+      const chartW = width - padL - padR;
+      const chartH = height - padT - padB;
+
+      if (!series || !series.length) {
+        svgEl.innerHTML = `<text x="210" y="95" text-anchor="middle" fill="#94a3b8" font-size="12">Waiting for analytics data...</text>`;
+        return;
+      }
+
+      const values = series.map((item) => Number(item[metricKey] ?? 0));
+      let minVal = 0;
+      let maxVal = Math.max(...values, 1);
+
+      // For total_views, zoom Y-axis near the range so small hourly changes remain visible
+      if (metricKey === "total_views") {
+        const nonNull = series.map((s) => s.total_views).filter((v) => v !== null && v !== undefined);
+        if (nonNull.length) {
+          const low = Math.min(...nonNull);
+          const high = Math.max(...nonNull);
+          const span = Math.max(high - low, 10);
+          minVal = Math.max(0, low - Math.ceil(span * 0.25));
+          maxVal = high + Math.ceil(span * 0.15);
+        }
+      }
+
+      const range = Math.max(maxVal - minVal, 1);
+      const step = chartW / series.length;
+      const barW = Math.max(10, Math.min(34, step * 0.62));
+
+      const gridLines = [0, 0.5, 1].map((frac) => {
+        const y = padT + chartH * (1 - frac);
+        const tickVal = Math.round(minVal + range * frac);
+        return `
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${width - padR}" y2="${y.toFixed(1)}" stroke="#223049" stroke-dasharray="3,3" stroke-width="1" />
+          <text x="${padL - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="10">${escapeHtml(formatCompactNum(tickVal))}</text>
+        `;
+      }).join("");
+
+      const points = [];
+      const barsHtml = series.map((item, idx) => {
+        const rawVal = item[metricKey];
+        const val = rawVal === null || rawVal === undefined ? 0 : Number(rawVal);
+        const hasPoint = metricKey !== "total_views" || (rawVal !== null && rawVal !== undefined);
+        const ratio = hasPoint ? Math.max(0, (val - minVal) / range) : 0;
+        const barH = hasPoint ? Math.max(val > 0 ? 4 : 1, ratio * chartH) : 0;
+        const cx = padL + step * idx + step / 2;
+        const x = cx - barW / 2;
+        const y = padT + chartH - barH;
+        if (hasPoint) points.push(`${cx.toFixed(1)},${y.toFixed(1)}`);
+
+        const showLabel = val > 0 && (series.length <= 8 || idx === series.length - 1 || val === Math.max(...values));
+        const valText = showLabel
+          ? `<text x="${cx.toFixed(1)}" y="${Math.max(12, y - 5).toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">${escapeHtml(formatCompactNum(val))}</text>`
+          : "";
+
+        const labelStep = series.length > 9 ? 2 : 1;
+        const xLabel = (idx % labelStep === 0 || idx === series.length - 1)
+          ? `<text x="${cx.toFixed(1)}" y="${height - 8}" text-anchor="middle" fill="#94a3b8" font-size="10">${escapeHtml(item.label)}</text>`
+          : "";
+
+        const tipText = `${item.full_label}: ${metricKey === "views_gained" ? "+" : ""}${val.toLocaleString()} (${item.uploads || 0} uploads)`;
+        return `
+          <g>
+            <rect class="chart-bar" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="4"
+              fill="url(#${gradId})" opacity="${item.has_data || item.uploads > 0 ? '0.95' : '0.28'}"
+              data-tip="${escapeHtml(tipText)}" data-cx="${cx.toFixed(1)}" data-cy="${y.toFixed(1)}" />
+            ${valText}
+            ${xLabel}
+          </g>
+        `;
+      }).join("");
+
+      const trendHtml = points.length >= 2
+        ? `<polyline fill="none" stroke="${colorHex}" stroke-width="2" stroke-opacity="0.85" points="${points.join(" ")}" />`
+        : "";
+
+      svgEl.innerHTML = `
+        <defs>
+          <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${colorHex}" stop-opacity="0.95" />
+            <stop offset="100%" stop-color="${colorHex}" stop-opacity="0.22" />
+          </linearGradient>
+        </defs>
+        ${gridLines}
+        ${barsHtml}
+        ${trendHtml}
+      `;
+
+      svgEl.querySelectorAll(".chart-bar").forEach((bar) => {
+        bar.addEventListener("mouseenter", () => {
+          tooltipEl.textContent = bar.dataset.tip || "";
+          tooltipEl.style.display = "block";
+          const rect = svgEl.getBoundingClientRect();
+          const px = (Number(bar.dataset.cx) / width) * rect.width;
+          const py = (Number(bar.dataset.cy) / height) * rect.height;
+          tooltipEl.style.left = `${Math.max(8, Math.min(rect.width - 170, px - 60))}px`;
+          tooltipEl.style.top = `${Math.max(8, py + 14)}px`;
+        });
+        bar.addEventListener("mouseleave", () => {
+          tooltipEl.style.display = "none";
+        });
+      });
+    }
+
+    function renderCharts() {
+      const charts = cachedFbData.charts || { hourly: [], daily: [] };
+      const hMetric = els.hourlyMetricSelect.value || "views_gained";
+      const dMetric = els.dailyMetricSelect.value || "views_gained";
+      renderBarChart(els.hourlyChartSvg, els.hourlyTooltip, charts.hourly || [], hMetric, "#38bdf8", "hourlyGrad");
+      renderBarChart(els.dailyChartSvg, els.dailyTooltip, charts.daily || [], dMetric, "#4ade80", "dailyGrad");
+    }
+
+    function applyFacebookDashboardData(data) {
+      if (data.fb_warning) {
+        els.fbVideosError.textContent = data.fb_warning;
+        els.fbVideosError.classList.add("visible");
+      } else {
+        els.fbVideosError.classList.remove("visible");
+      }
+      els.statTotal.textContent = Number(data.counts.total_uploaded || 0).toLocaleString();
+      els.statPublished.textContent = Number(data.counts.published || 0).toLocaleString();
+      els.statInProgress.textContent = Number(data.counts.in_progress || 0).toLocaleString();
+      els.statDraft.textContent = Number(data.counts.draft || 0).toLocaleString();
+
+      const an = data.analytics || {};
+      els.statFollowers.textContent =
+        an.page_followers !== null && an.page_followers !== undefined
+          ? Number(an.page_followers).toLocaleString()
+          : "-";
+      els.statTotalViews.textContent = Number(an.total_views || 0).toLocaleString();
+      els.statPostViews.textContent = Number(an.total_post_views || 0).toLocaleString();
+      els.statTotalLikes.textContent = Number(an.total_likes || 0).toLocaleString();
+      els.statTotalComments.textContent = Number(an.total_comments || 0).toLocaleString();
+
+      const ta = data.time_analytics || {};
+      els.statTodayUploads.textContent = `${Number(ta.uploaded_today_count || 0).toLocaleString()} videos`;
+      els.statTodayUploadViews.textContent = `${Number(ta.uploaded_today_views || 0).toLocaleString()} views on today's uploads`;
+      els.stat24hUploads.textContent = `${Number(ta.uploaded_24h_count || 0).toLocaleString()} videos`;
+      els.stat24hUploadViews.textContent = `${Number(ta.uploaded_24h_views || 0).toLocaleString()} views on 24h uploads`;
+      els.statViewsGainToday.textContent = `+${Number(ta.views_gain_today || 0).toLocaleString()}`;
+      els.statSinceToday.textContent = ta.since_today ? `Tracked since ${ta.since_today}` : "Tracking started";
+      els.statViewsGain1h.textContent = `+${Number(ta.views_gain_1h || 0).toLocaleString()}`;
+      els.statSince1h.textContent = ta.since_1h ? `Since ${ta.since_1h}` : "Tracking started";
+
+      if (data.updated_at) {
+        els.hourlyChartSub.textContent = `Auto-updated at ${data.updated_at}`;
+        els.dailyChartSub.textContent = `7-day live view & upload summary (IST)`;
+      }
+
+      cachedFbData = {
+        active_jobs: data.active_jobs || [],
+        videos: data.videos || [],
+        charts: ta.charts || { hourly: [], daily: [] },
+        view_updates: data.view_updates || [],
+        performance: ta.performance || null,
+      };
+      renderCharts();
+      renderPerformanceAnalysis(cachedFbData.performance);
+      renderViewUpdates(cachedFbData.view_updates);
+      renderFacebookVideos();
+
+      if (fbContentPollTimer) {
+        clearTimeout(fbContentPollTimer);
+        fbContentPollTimer = null;
+      }
+      if (data.counts.in_progress > 0 && (!analyticsSocket || analyticsSocket.readyState !== WebSocket.OPEN)) {
+        fbContentPollTimer = setTimeout(refreshFacebookVideos, 8000);
+      }
+    }
+
+    function formatPollLabel(sec) {
+      const n = Number(sec);
+      if (n === 0) return "Manual";
+      if (n === 300) return "5 min";
+      return `${n}s`;
+    }
+
+    function updateWsStatusLabel(intervalSec, updatedAt = "") {
+      const label = formatPollLabel(intervalSec);
+      const isManual = Number(intervalSec) === 0;
+      if (analyticsSocket && analyticsSocket.readyState === WebSocket.OPEN) {
+        els.wsStatusDot.className = isManual ? "dot" : "dot ok";
+        els.wsStatusText.textContent = isManual
+          ? (updatedAt ? `WS Manual • ${updatedAt}` : "WS Manual (Auto paused)")
+          : (updatedAt ? `WS Live (${label}) • ${updatedAt}` : `WS Live (${label} auto)`);
+      }
+    }
+
+    async function setPollInterval(seconds, notifyServer = true) {
+      const val = String(seconds);
+      if (els.pollIntervalSelect) {
+        els.pollIntervalSelect.value = val;
+      }
+      try {
+        localStorage.setItem("fb_poll_interval", val);
+      } catch {}
+      updateWsStatusLabel(Number(val));
+      if (!notifyServer) return;
+      try {
+        await fetch("/api/fb/poll-interval", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ interval_seconds: Number(val) }),
+        });
+      } catch {}
+    }
+
+    async function refreshFacebookVideos(force = false) {
+      els.fbVideosError.classList.remove("visible");
+      els.refreshFbVideosBtn.disabled = true;
+      els.refreshFbVideosBtn.textContent = "Fetching...";
+      try {
+        const res = await fetch(force ? "/api/fb/videos?force=1" : "/api/fb/videos");
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "Failed to fetch Facebook Page videos.");
+        }
+        applyFacebookDashboardData(data);
+      } catch (err) {
+        els.fbVideosError.textContent = err.message;
+        els.fbVideosError.classList.add("visible");
+      } finally {
+        els.refreshFbVideosBtn.disabled = false;
+        els.refreshFbVideosBtn.textContent = "Refresh from Facebook";
+      }
+    }
+
+    function connectAnalyticsSocket() {
+      if (wsReconnectTimer) {
+        clearTimeout(wsReconnectTimer);
+        wsReconnectTimer = null;
+      }
+      if (analyticsSocket && (analyticsSocket.readyState === WebSocket.OPEN || analyticsSocket.readyState === WebSocket.CONNECTING)) {
+        return;
+      }
+      const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
+      const wsUrl = `${wsProto}//${window.location.host}/ws/analytics`;
+      els.wsStatusDot.className = "dot";
+      els.wsStatusText.textContent = "Connecting Socket...";
+
+      try {
+        analyticsSocket = new WebSocket(wsUrl);
+      } catch {
+        els.wsStatusDot.className = "dot err";
+        els.wsStatusText.textContent = "Socket Unavailable";
+        return;
+      }
+
+      analyticsSocket.onopen = () => {
+        updateWsStatusLabel(els.pollIntervalSelect ? Number(els.pollIntervalSelect.value) : 20);
+      };
+
+      analyticsSocket.onmessage = (event) => {
+        try {
+          const payload = JSON.parse(event.data);
+          if (payload.poll_interval_seconds !== undefined && els.pollIntervalSelect) {
+            els.pollIntervalSelect.value = String(payload.poll_interval_seconds);
+            try { localStorage.setItem("fb_poll_interval", String(payload.poll_interval_seconds)); } catch {}
+          }
+          if (payload.type === "analytics_update" && payload.ok) {
+            applyFacebookDashboardData(payload);
+            const activeSec = payload.poll_interval_seconds !== undefined ? payload.poll_interval_seconds : Number(els.pollIntervalSelect.value);
+            updateWsStatusLabel(activeSec, payload.updated_at || "");
+          } else if (payload.type === "poll_config") {
+            updateWsStatusLabel(payload.poll_interval_seconds);
+          } else if (payload.type === "error") {
+            els.fbVideosError.textContent = payload.error || "Live socket update error.";
+            els.fbVideosError.classList.add("visible");
+          }
+        } catch {
+          // Ignore malformed frame
+        }
+      };
+
+      analyticsSocket.onclose = () => {
+        els.wsStatusDot.className = "dot err";
+        els.wsStatusText.textContent = "WS Reconnecting...";
+        wsReconnectTimer = setTimeout(connectAnalyticsSocket, 5000);
+      };
+    }
+
+    function renderViewUpdatesChart(updates) {
+      const svgEl = els.liveFeedSvg;
+      const tooltipEl = els.liveFeedTooltip;
+      const metric = (els.liveFeedChartMetric && els.liveFeedChartMetric.value) || "delta";
+
+      // Convert newest-first feed into left-to-right chronological order (up to latest 48 events like YT Studio)
+      const chrono = [...(updates || [])].slice(0, 48).reverse();
+      if (els.liveFeedSub) {
+        if (!chrono.length) {
+          els.liveFeedSub.textContent = "Logs only when a new API / Socket check finds updated views (IST)";
+        } else {
+          const totalDelta = chrono.reduce((acc, u) => acc + (u.is_baseline ? 0 : Number(u.delta || 0)), 0);
+          const latest = chrono[chrono.length - 1];
+          const rawLastTime = String(latest.time_label || "");
+          const lastTime = rawLastTime && !rawLastTime.includes("IST") ? `${rawLastTime} IST` : rawLastTime;
+          const lastNote = latest.is_baseline ? "Baseline" : `+${Number(latest.delta || 0).toLocaleString()}`;
+          els.liveFeedSub.textContent = `${chrono.length} updates • +${totalDelta.toLocaleString()} views tracked • Latest: ${lastTime} (${lastNote})`;
+        }
+      }
+
+      if (!chrono.length) {
+        svgEl.innerHTML = `<text x="400" y="88" text-anchor="middle" fill="#94a3b8" font-size="12.5">Waiting for live view count changes (YouTube Studio realtime bars will appear here)...</text>`;
+        return;
+      }
+
+      const width = 800;
+      const height = 165;
+      const padL = 52;
+      const padR = 14;
+      const padT = 22;
+      const padB = 26;
+      const chartW = width - padL - padR;
+      const chartH = height - padT - padB;
+
+      const values = chrono.map((u) => (metric === "total" ? Number(u.total_views || 0) : Math.max(0, Number(u.delta || 0))));
+      let minVal = 0;
+      let maxVal = Math.max(...values, 1);
+      if (metric === "total") {
+        const low = Math.min(...values);
+        const high = Math.max(...values);
+        const span = Math.max(high - low, 10);
+        minVal = Math.max(0, low - Math.ceil(span * 0.2));
+        maxVal = high + Math.ceil(span * 0.15);
+      }
+      const range = Math.max(maxVal - minVal, 1);
+
+      const gridLines = [0, 0.5, 1].map((frac) => {
+        const y = padT + chartH * (1 - frac);
+        const tick = Math.round(minVal + range * frac);
+        return `
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${width - padR}" y2="${y.toFixed(1)}" stroke="#223049" stroke-dasharray="3,3" stroke-width="1" />
+          <text x="${padL - 7}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="10">${escapeHtml(formatCompactNum(tick))}</text>
+        `;
+      }).join("");
+
+      const step = chartW / chrono.length;
+      const barW = Math.max(6, Math.min(28, step * 0.68));
+      const peakVal = Math.max(...values);
+      const labelEvery = chrono.length <= 8 ? 1 : Math.ceil(chrono.length / 7);
+      const points = [];
+
+      const itemsHtml = chrono.map((u, idx) => {
+        const rawTime = String(u.time_label || "");
+        const timeDisplay = rawTime && !rawTime.includes("IST") ? `${rawTime} IST` : rawTime;
+        const compactTime = rawTime.replace(/\s*IST$/i, "").replace(/(:\d{2})(\s*[AP]M)$/i, "$2");
+        const val = values[idx];
+        const ratio = Math.max(0, (val - minVal) / range);
+        const barH = u.is_baseline && metric === "delta" ? 2 : Math.max(val > 0 ? 4 : 2, ratio * chartH);
+        const cx = padL + step * idx + step / 2;
+        const x = cx - barW / 2;
+        const y = padT + chartH - barH;
+        points.push(`${cx.toFixed(1)},${y.toFixed(1)}`);
+
+        const isLatest = idx === chrono.length - 1 && !u.is_baseline;
+        const fill = u.is_baseline
+          ? "#334155"
+          : isLatest
+          ? "#4ade80"
+          : val === peakVal && peakVal > 0
+          ? "#60a5fa"
+          : "#38bdf8";
+
+        const videoSummary = (u.changed_videos || [])
+          .slice(0, 2)
+          .map((cv) => `${cv.title} (${cv.delta >= 0 ? "+" : ""}${Number(cv.delta).toLocaleString()})`)
+          .join(", ");
+        const deltaLabel = u.is_baseline ? "Baseline" : `+${Number(u.delta || 0).toLocaleString()} views`;
+        const tip = `${timeDisplay} • ${deltaLabel} • Total: ${Number(u.total_views || 0).toLocaleString()}${videoSummary ? ` • ${videoSummary}` : ""}`;
+
+        const showTopVal = metric === "delta" && val > 0 && (isLatest || val === peakVal);
+        const valText = showTopVal
+          ? `<text x="${cx.toFixed(1)}" y="${Math.max(13, y - 5).toFixed(1)}" text-anchor="middle" fill="${isLatest ? '#86efac' : '#bae6fd'}" font-size="10" font-weight="800">+${escapeHtml(formatCompactNum(val))}</text>`
+          : "";
+
+        const showX = idx === 0 || idx === chrono.length - 1 || idx % labelEvery === 0;
+        const xLabel = showX
+          ? `<text x="${cx.toFixed(1)}" y="${height - 7}" text-anchor="middle" fill="${isLatest ? '#cbd5e1' : '#94a3b8'}" font-size="9.5">${escapeHtml(compactTime)}</text>`
+          : "";
+
+        if (metric === "total") {
+          return `
+            <g>
+              <circle class="chart-bar" cx="${cx.toFixed(1)}" cy="${y.toFixed(1)}" r="${isLatest ? 5 : 3.5}"
+                fill="${isLatest ? '#4ade80' : '#38bdf8'}" stroke="#0b0f17" stroke-width="1.5"
+                data-tip="${escapeHtml(tip)}" data-cx="${cx.toFixed(1)}" data-cy="${y.toFixed(1)}" />
+              ${xLabel}
+            </g>
+          `;
+        }
+
+        return `
+          <g>
+            <rect class="chart-bar" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="3"
+              fill="${fill}" opacity="${u.is_baseline ? '0.45' : '0.95'}"
+              data-tip="${escapeHtml(tip)}" data-cx="${cx.toFixed(1)}" data-cy="${y.toFixed(1)}" />
+            ${valText}
+            ${xLabel}
+          </g>
+        `;
+      }).join("");
+
+      let lineAreaHtml = "";
+      if (metric === "total" && points.length >= 2) {
+        const firstX = points[0].split(",")[0];
+        const lastX = points[points.length - 1].split(",")[0];
+        const baseY = (padT + chartH).toFixed(1);
+        const areaPoints = `${firstX},${baseY} ${points.join(" ")} ${lastX},${baseY}`;
+        lineAreaHtml = `
+          <polygon fill="url(#liveFeedGrad)" points="${areaPoints}" />
+          <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${points.join(" ")}" />
+        `;
+      }
+
+      svgEl.innerHTML = `
+        <defs>
+          <linearGradient id="liveFeedGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02" />
+          </linearGradient>
+        </defs>
+        ${gridLines}
+        ${lineAreaHtml}
+        ${itemsHtml}
+      `;
+
+      svgEl.querySelectorAll(".chart-bar").forEach((node) => {
+        node.addEventListener("mouseenter", () => {
+          tooltipEl.textContent = node.dataset.tip || "";
+          tooltipEl.style.display = "block";
+          const rect = svgEl.getBoundingClientRect();
+          const px = (Number(node.dataset.cx) / width) * rect.width;
+          const py = (Number(node.dataset.cy) / height) * rect.height;
+          tooltipEl.style.left = `${Math.max(8, Math.min(rect.width - 280, px - 100))}px`;
+          tooltipEl.style.top = `${Math.max(8, py + 12)}px`;
+        });
+        node.addEventListener("mouseleave", () => {
+          tooltipEl.style.display = "none";
+        });
+      });
+    }
+
+    function renderViewUpdates(updates) {
+      renderViewUpdatesChart(updates);
+      if (!updates || !updates.length) {
+        els.viewUpdatesList.innerHTML = `<div style="font-size:12.5px;color:var(--muted);">No view count changes logged yet. Waiting for next view increase...</div>`;
+        return;
+      }
+      els.viewUpdatesList.innerHTML = updates
+        .map((u, idx) => {
+          const deltaVal = Number(u.delta || 0);
+          const deltaText = u.is_baseline
+            ? "Baseline"
+            : `${deltaVal >= 0 ? "+" : ""}${deltaVal.toLocaleString()} views`;
+          const deltaColor = u.is_baseline
+            ? "var(--muted)"
+            : deltaVal > 0
+            ? "#4ade80"
+            : "#94a3b8";
+
+          const videoNotes = (u.changed_videos || [])
+            .map((cv) => `${cv.title} (${cv.delta >= 0 ? "+" : ""}${Number(cv.delta).toLocaleString()} → ${Number(cv.new_views).toLocaleString()})`)
+            .join(" • ");
+
+          const rawTime = String(u.time_label || "");
+          const timeDisplay = rawTime && !rawTime.includes("IST") ? `${rawTime} IST` : rawTime;
+
+          return `
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;background:#0d1320;border:1px solid ${idx === 0 && !u.is_baseline ? 'rgba(74,222,128,0.4)' : 'var(--border)'};font-size:12.5px;">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <span style="color:var(--muted);font-weight:600;white-space:nowrap;">${escapeHtml(timeDisplay)}</span>
+                <span style="font-weight:800;color:${deltaColor};white-space:nowrap;">${escapeHtml(deltaText)}</span>
+                <span style="color:#cbd5e1;white-space:nowrap;">Total: <strong>${Number(u.total_views || 0).toLocaleString()}</strong></span>
+              </div>
+              ${videoNotes ? `<div style="color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:420px;" title="${escapeHtml(videoNotes)}">${escapeHtml(videoNotes)}</div>` : ""}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    els.liveFeedChartMetric.addEventListener("change", () => {
+      renderViewUpdatesChart(cachedFbData.view_updates || []);
+    });
+
+    els.clearViewLogBtn.addEventListener("click", async () => {
+      try {
+        await fetch("/api/fb/view-updates/clear", { method: "POST" });
+        cachedFbData.view_updates = [];
+        renderViewUpdates([]);
+      } catch {}
+    });
+
+    function formatHour12Compact(hour24) {
+      const h = ((Number(hour24) % 24) + 24) % 24;
+      const suffix = h < 12 ? "AM" : "PM";
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${h12} ${suffix}`;
+    }
+
+    function getIstDateKey(offsetDays = 0) {
+      const d = new Date(Date.now() + offsetDays * 86400000);
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(d);
+    }
+
+    function parseIstVideoMeta(isoStr) {
+      if (!isoStr) return null;
+      const normalized = String(isoStr).replace(/([+-]\d{2})(\d{2})$/, "$1:$2");
+      const d = new Date(normalized);
+      if (Number.isNaN(d.getTime())) return null;
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        hourCycle: "h23",
+        weekday: "long",
+      }).formatToParts(d);
+      const map = {};
+      parts.forEach((p) => { map[p.type] = p.value; });
+      const dateKey = `${map.year}-${map.month}-${map.day}`;
+      const hour = Number(map.hour || 0);
+      const dayLabel = d.toLocaleDateString("en-US", {
+        timeZone: "Asia/Kolkata",
+        weekday: "short",
+        month: "short",
+        day: "2-digit",
+      });
+      return { dateKey, hour, weekday: map.weekday || "", dayLabel };
+    }
+
+    function getActivePerfFilter() {
+      const preset = (els.perfDatePreset && els.perfDatePreset.value) || "all";
+      const picked = (els.perfDatePicker && els.perfDatePicker.value) || "";
+      if (preset === "today") {
+        const key = getIstDateKey(0);
+        return { mode: "date", dateKey: key, label: `Today (${key} IST)` };
+      }
+      if (preset === "yesterday") {
+        const key = getIstDateKey(-1);
+        return { mode: "date", dateKey: key, label: `Yesterday (${key} IST)` };
+      }
+      if (preset === "7d") {
+        return { mode: "range", minDateKey: getIstDateKey(-6), label: "Last 7 Days (IST)" };
+      }
+      if (preset === "30d") {
+        return { mode: "range", minDateKey: getIstDateKey(-29), label: "Last 30 Days (IST)" };
+      }
+      if (preset === "custom" && picked) {
+        return { mode: "date", dateKey: picked, label: `${picked} (IST)` };
+      }
+      if (picked && preset === "all") {
+        return { mode: "date", dateKey: picked, label: `${picked} (IST)` };
+      }
+      return { mode: "all", label: "All Dates (IST)" };
+    }
+
+    function getFilteredPerformanceAnalysis() {
+      const basePerf = cachedFbData.performance;
+      if (!basePerf) return null;
+      const filter = getActivePerfFilter();
+      const allVideos = cachedFbData.videos || [];
+
+      if (filter.mode === "all") {
+        return { ...basePerf, filterLabel: `${filter.label} • ${allVideos.length} videos` };
+      }
+
+      const matchesDate = (dateKey) => {
+        if (!dateKey) return false;
+        if (filter.mode === "date") return dateKey === filter.dateKey;
+        if (filter.mode === "range") return dateKey >= filter.minDateKey;
+        return true;
+      };
+
+      const hourBuckets = Array.from({ length: 24 }, () => []);
+      const weekdayBuckets = {};
+      const filteredVideos = [];
+
+      for (const v of allVideos) {
+        const meta = parseIstVideoMeta(v.created_time);
+        if (!meta || !matchesDate(meta.dateKey)) continue;
+        hourBuckets[meta.hour].push({ ...v, _meta: meta });
+        if (!weekdayBuckets[meta.weekday]) weekdayBuckets[meta.weekday] = [];
+        weekdayBuckets[meta.weekday].push(v);
+        filteredVideos.push({ ...v, _meta: meta });
+      }
+
+      let bestPostingHour = null;
+      const hourlyPerf = hourBuckets.map((vids, hour) => {
+        const count = vids.length;
+        const totViews = vids.reduce((acc, item) => acc + Number(item.views || 0), 0);
+        const totLikes = vids.reduce((acc, item) => acc + Number(item.likes_count || 0), 0);
+        const totComments = vids.reduce((acc, item) => acc + Number(item.comments_count || 0), 0);
+        const avgViews = count ? Math.round(totViews / count) : 0;
+        const engRate = totViews > 0 ? Number((((totLikes + totComments) / totViews) * 100).toFixed(2)) : 0;
+        const compactLabel = formatHour12Compact(hour);
+        const row = {
+          hour,
+          label: compactLabel,
+          full_label: `${compactLabel} IST (${count} ${count === 1 ? "video" : "videos"})`,
+          video_count: count,
+          total_views: totViews,
+          avg_views: avgViews,
+          total_likes: totLikes,
+          total_comments: totComments,
+          engagement_rate: engRate,
+          uploads: count,
+          has_data: count > 0,
+          is_best: false,
+        };
+        if (
+          count > 0 &&
+          (!bestPostingHour ||
+            avgViews > bestPostingHour.avg_views ||
+            (avgViews === bestPostingHour.avg_views && totViews > bestPostingHour.total_views))
+        ) {
+          bestPostingHour = { ...row };
+        }
+        return row;
+      });
+      if (bestPostingHour) {
+        hourlyPerf[bestPostingHour.hour].is_best = true;
+        bestPostingHour.label = `${bestPostingHour.label} IST`;
+      }
+
+      let bestWeekday = null;
+      for (const [dayName, vids] of Object.entries(weekdayBuckets)) {
+        const totViews = vids.reduce((acc, item) => acc + Number(item.views || 0), 0);
+        const avgViews = vids.length ? Math.round(totViews / vids.length) : 0;
+        if (!bestWeekday || avgViews > bestWeekday.avg_views) {
+          bestWeekday = {
+            day: dayName,
+            video_count: vids.length,
+            total_views: totViews,
+            avg_views: avgViews,
+          };
+        }
+      }
+
+      // Compute Best Watch-Growth Hour from backend per-date hourly snapshot gains
+      const watchByDate = basePerf.watch_gains_by_date_hour || {};
+      const watchHours = {};
+      for (const [dKey, hMap] of Object.entries(watchByDate)) {
+        if (!matchesDate(dKey)) continue;
+        for (const [hStr, gain] of Object.entries(hMap || {})) {
+          watchHours[hStr] = (watchHours[hStr] || 0) + Number(gain || 0);
+        }
+      }
+      let bestWatchHour = null;
+      for (const [hStr, gain] of Object.entries(watchHours)) {
+        if (gain > 0 && (!bestWatchHour || gain > bestWatchHour.views_gained)) {
+          bestWatchHour = {
+            hour: Number(hStr),
+            label: `${formatHour12Compact(Number(hStr))} IST`,
+            views_gained: gain,
+          };
+        }
+      }
+
+      const totVids = filteredVideos.length;
+      const totViewsAll = filteredVideos.reduce((acc, item) => acc + Number(item.views || 0), 0);
+      const totLikesAll = filteredVideos.reduce((acc, item) => acc + Number(item.likes_count || 0), 0);
+      const totCommentsAll = filteredVideos.reduce((acc, item) => acc + Number(item.comments_count || 0), 0);
+      const avgPerVideo = totVids ? Math.round(totViewsAll / totVids) : 0;
+      const overallEng = totViewsAll > 0 ? Number((((totLikesAll + totCommentsAll) / totViewsAll) * 100).toFixed(2)) : 0;
+
+      const topVideos = [...filteredVideos]
+        .sort((a, b) => Number(b.views || 0) - Number(a.views || 0))
+        .slice(0, 5)
+        .map((v) => {
+          const vViews = Number(v.views || 0);
+          const vEng = vViews > 0 ? Number((((Number(v.likes_count || 0) + Number(v.comments_count || 0)) / vViews) * 100).toFixed(2)) : 0;
+          return {
+            video_id: v.video_id,
+            title: v.title,
+            views: vViews,
+            likes_count: Number(v.likes_count || 0),
+            comments_count: Number(v.comments_count || 0),
+            engagement_rate: vEng,
+            upload_hour_label: `${formatHour12Compact(v._meta.hour)} IST`,
+            upload_day_label: v._meta.dayLabel,
+            permalink_url: v.permalink_url,
+          };
+        });
+
+      return {
+        best_posting_hour: bestPostingHour,
+        best_watch_hour: bestWatchHour,
+        best_weekday: bestWeekday,
+        overall: {
+          avg_views_per_video: avgPerVideo,
+          engagement_rate: overallEng,
+        },
+        hourly_performance: hourlyPerf,
+        top_videos: topVideos,
+        filterLabel: `${filter.label} • ${totVids} ${totVids === 1 ? "video" : "videos"}`,
+      };
+    }
+
+    function renderPerformanceChart(perfOverride = null) {
+      const perf = perfOverride || getFilteredPerformanceAnalysis();
+      const svgEl = els.perfHourSvg;
+      const tooltipEl = els.perfHourTooltip;
+      const metric = els.perfMetricSelect.value || "avg_views";
+      const series = (perf && perf.hourly_performance) || [];
+
+      if (!series.length) {
+        svgEl.innerHTML = `<text x="400" y="95" text-anchor="middle" fill="#94a3b8" font-size="13">No video performance data yet.</text>`;
+        return;
+      }
+
+      const width = 800;
+      const height = 190;
+      const padL = 48;
+      const padR = 12;
+      const padT = 22;
+      const padB = 28;
+      const chartW = width - padL - padR;
+      const chartH = height - padT - padB;
+      const values = series.map((item) => Number(item[metric] || 0));
+      const maxVal = Math.max(...values, metric === "engagement_rate" ? 1 : 10);
+      const step = chartW / series.length;
+      const barW = Math.max(12, Math.min(24, step * 0.68));
+
+      const gridLines = [0, 0.5, 1].map((frac) => {
+        const y = padT + chartH * (1 - frac);
+        const tick = metric === "engagement_rate"
+          ? `${(maxVal * frac).toFixed(1)}%`
+          : formatCompactNum(Math.round(maxVal * frac));
+        return `
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${width - padR}" y2="${y.toFixed(1)}" stroke="#223049" stroke-dasharray="3,3" stroke-width="1" />
+          <text x="${padL - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="10.5">${escapeHtml(tick)}</text>
+        `;
+      }).join("");
+
+      const barsHtml = series.map((item, idx) => {
+        const val = Number(item[metric] || 0);
+        const ratio = maxVal > 0 ? val / maxVal : 0;
+        const barH = item.has_data ? Math.max(val > 0 ? 4 : 1, ratio * chartH) : 1;
+        const cx = padL + step * idx + step / 2;
+        const x = cx - barW / 2;
+        const y = padT + chartH - barH;
+        const fill = item.is_best ? "#fbbf24" : item.has_data ? "#38bdf8" : "#1e293b";
+
+        const valLabel = item.is_best && val > 0
+          ? `<text x="${cx.toFixed(1)}" y="${Math.max(13, y - 5).toFixed(1)}" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="800">${escapeHtml(metric === "engagement_rate" ? `${val}%` : formatCompactNum(val))}</text>`
+          : "";
+
+        const xLabel = (idx % 2 === 0 || item.is_best)
+          ? `<text x="${cx.toFixed(1)}" y="${height - 8}" text-anchor="middle" fill="${item.is_best ? '#fde68a' : '#94a3b8'}" font-size="10">${escapeHtml(item.label)}</text>`
+          : "";
+
+        const tip = `${item.label} IST: ${item.video_count} videos • Avg ${Number(item.avg_views).toLocaleString()} views • Total ${Number(item.total_views).toLocaleString()} views • ${item.engagement_rate}% eng`;
+        return `
+          <g>
+            <rect class="chart-bar" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="4"
+              fill="${fill}" opacity="${item.has_data ? '0.92' : '0.45'}"
+              data-tip="${escapeHtml(tip)}" data-cx="${cx.toFixed(1)}" data-cy="${y.toFixed(1)}" />
+            ${valLabel}
+            ${xLabel}
+          </g>
+        `;
+      }).join("");
+
+      svgEl.innerHTML = `${gridLines}${barsHtml}`;
+      svgEl.querySelectorAll(".chart-bar").forEach((bar) => {
+        bar.addEventListener("mouseenter", () => {
+          tooltipEl.textContent = bar.dataset.tip || "";
+          tooltipEl.style.display = "block";
+          const rect = svgEl.getBoundingClientRect();
+          const px = (Number(bar.dataset.cx) / width) * rect.width;
+          const py = (Number(bar.dataset.cy) / height) * rect.height;
+          tooltipEl.style.left = `${Math.max(8, Math.min(rect.width - 280, px - 90))}px`;
+          tooltipEl.style.top = `${Math.max(8, py + 12)}px`;
+        });
+        bar.addEventListener("mouseleave", () => {
+          tooltipEl.style.display = "none";
+        });
+      });
+    }
+
+    function renderPerformanceAnalysis(rawPerf) {
+      const perf = getFilteredPerformanceAnalysis() || rawPerf;
+      if (!perf) return;
+      if (els.perfAnalysisSub) {
+        els.perfAnalysisSub.textContent = perf.filterLabel
+          ? `Showing ${perf.filterLabel} — posting hours & weekdays in IST`
+          : "Shows which posting hours & weekdays in IST get the highest views and engagement";
+      }
+      const bp = perf.best_posting_hour;
+      els.statBestPostHour.textContent = bp ? bp.label : "-";
+      els.statBestPostHourSub.textContent = bp
+        ? `Avg ${Number(bp.avg_views).toLocaleString()} views (${bp.video_count} ${bp.video_count === 1 ? "video" : "videos"})`
+        : "No uploads in selected date";
+
+      const bw = perf.best_watch_hour;
+      els.statBestWatchHour.textContent = bw ? bw.label : "-";
+      els.statBestWatchHourSub.textContent = bw
+        ? `+${Number(bw.views_gained).toLocaleString()} views gained in this hour`
+        : "No hourly watch gains for this date";
+
+      const bd = perf.best_weekday;
+      els.statBestWeekday.textContent = bd ? bd.day : "-";
+      els.statBestWeekdaySub.textContent = bd
+        ? `Avg ${Number(bd.avg_views).toLocaleString()} views (${bd.video_count} ${bd.video_count === 1 ? "video" : "videos"})`
+        : "No uploads in selected date";
+
+      const ov = perf.overall || {};
+      els.statAvgViewsPerVideo.textContent = Number(ov.avg_views_per_video || 0).toLocaleString();
+      els.statEngagementRate.textContent = `${ov.engagement_rate || 0}% engagement rate`;
+
+      renderPerformanceChart(perf);
+
+      const topVideos = perf.top_videos || [];
+      if (!topVideos.length) {
+        els.topVideosList.innerHTML = `<div style="font-size:12px;color:var(--muted);">No videos uploaded in selected date range.</div>`;
+        return;
+      }
+      els.topVideosList.innerHTML = topVideos
+        .map((v, idx) => `
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;background:#0d1320;border:1px solid var(--border);font-size:12.5px;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+              <span style="font-weight:800;color:${idx === 0 ? '#fbbf24' : '#94a3b8'};">#${idx + 1}</span>
+              <span style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:300px;" title="${escapeHtml(v.title)}">${escapeHtml(v.title)}</span>
+              ${v.upload_hour_label ? `<span class="metric-chip">${escapeHtml(v.upload_hour_label)} &bull; ${escapeHtml(v.upload_day_label)}</span>` : ""}
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="metric-chip" style="color:#7dd3fc;">${Number(v.views || 0).toLocaleString()} views</span>
+              <span class="metric-chip">${Number(v.likes_count || 0).toLocaleString()} likes</span>
+              <span class="metric-chip">${v.engagement_rate}% eng</span>
+              ${v.permalink_url ? `<a href="${escapeHtml(v.permalink_url)}" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;font-size:12px;font-weight:600;text-decoration:none;">Open</a>` : ""}
+            </div>
+          </div>
+        `)
+        .join("");
+    }
+
+    els.perfMetricSelect.addEventListener("change", () => renderPerformanceChart());
+    els.perfDatePreset.addEventListener("change", () => {
+      const val = els.perfDatePreset.value;
+      if (val === "today") {
+        els.perfDatePicker.value = getIstDateKey(0);
+      } else if (val === "yesterday") {
+        els.perfDatePicker.value = getIstDateKey(-1);
+      } else if (val === "custom") {
+        if (!els.perfDatePicker.value) {
+          els.perfDatePicker.value = getIstDateKey(0);
+        }
+      } else {
+        els.perfDatePicker.value = "";
+      }
+      renderPerformanceAnalysis(cachedFbData.performance);
+    });
+    els.perfDatePicker.addEventListener("change", () => {
+      if (els.perfDatePicker.value) {
+        const today = getIstDateKey(0);
+        const yesterday = getIstDateKey(-1);
+        if (els.perfDatePicker.value === today) {
+          els.perfDatePreset.value = "today";
+        } else if (els.perfDatePicker.value === yesterday) {
+          els.perfDatePreset.value = "yesterday";
+        } else {
+          els.perfDatePreset.value = "custom";
+        }
+      } else {
+        els.perfDatePreset.value = "all";
+      }
+      renderPerformanceAnalysis(cachedFbData.performance);
+    });
+
+    els.hourlyMetricSelect.addEventListener("change", renderCharts);
+    els.dailyMetricSelect.addEventListener("change", renderCharts);
+
+    els.fbFilterTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-filter]");
+      if (!btn) return;
+      currentFilter = btn.dataset.filter;
+      els.fbFilterTabs.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderFacebookVideos();
+    });
+
+    els.fbSortSelect.addEventListener("change", (e) => {
+      currentSort = e.target.value;
+      renderFacebookVideos();
+    });
+
+    els.downloadOnlyBtn.addEventListener("click", () => startJob("download"));
+    els.downloadAndUploadBtn.addEventListener("click", () => {
+      startJob("download_and_upload");
+      setTimeout(refreshFacebookVideos, 1200);
+    });
+    els.uploadExistingBtn.addEventListener("click", () => {
+      startJob("upload_existing");
+      setTimeout(refreshFacebookVideos, 1200);
+    });
+    els.refreshFilesBtn.addEventListener("click", refreshLocalFiles);
+    async function refreshFacebookPages() {
+      try {
+        const res = await fetch("/api/fb/pages");
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          els.totalPagesBadge.textContent = "0 Pages";
+          els.pageSelect.innerHTML = `<option value="">Unavailable</option>`;
+          return;
+        }
+        const total = Number(data.total_pages || data.pages.length || 0);
+        els.totalPagesBadge.textContent = `${total} ${total === 1 ? "Page" : "Pages"}`;
+        els.pageSelect.innerHTML = data.pages
+          .map((p) => {
+            const selected = p.page_id === data.active_page_id ? "selected" : "";
+            return `<option value="${escapeHtml(p.page_id)}" ${selected}>${escapeHtml(p.name)} (${escapeHtml(p.page_id)})</option>`;
+          })
+          .join("");
+      } catch {
+        els.totalPagesBadge.textContent = "? Pages";
+      }
+    }
+
+    async function switchActivePage(pageId) {
+      if (!pageId) return;
+      els.pageSelect.disabled = true;
+      els.fbStatusDot.className = "dot";
+      els.fbStatusText.textContent = "Switching Page...";
+      try {
+        const res = await fetch("/api/fb/pages/select", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ page_id: pageId }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "Failed to switch Facebook Page.");
+        }
+        await Promise.all([refreshFacebookStatus(), refreshFacebookVideos()]);
+      } catch (err) {
+        els.fbVideosError.textContent = err.message;
+        els.fbVideosError.classList.add("visible");
+        await refreshFacebookPages();
+        await refreshFacebookStatus();
+      } finally {
+        els.pageSelect.disabled = false;
+      }
+    }
+
+    els.pageSelect.addEventListener("change", (e) => {
+      switchActivePage(e.target.value);
+    });
+
+    async function copyTextWithFeedback(text, btn) {
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        if (btn) {
+          const orig = btn.textContent;
+          btn.textContent = "Copied!";
+          setTimeout(() => { btn.textContent = orig; }, 1200);
+        }
+      } catch {
+        // Clipboard fallback
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+    }
+
+    function renderOcrItems(container, items) {
+      if (!items.length) {
+        container.innerHTML = `<div style="font-size:12px;color:var(--muted);">None detected</div>`;
+        return;
+      }
+      container.innerHTML = items
+        .map((phrase) => `
+          <div class="ocr-item">
+            <span style="word-break:break-word;">${escapeHtml(phrase)}</span>
+            <div class="ocr-item-actions">
+              <button class="btn-secondary btn-sm" type="button" data-ocr-action="title" data-phrase="${escapeHtml(phrase)}">Title</button>
+              <button class="btn-secondary btn-sm" type="button" data-ocr-action="copy" data-phrase="${escapeHtml(phrase)}">Copy</button>
+            </div>
+          </div>
+        `)
+        .join("");
+    }
+
+    async function processOcrImage(file) {
+      if (!file) return;
+      els.ocrError.classList.remove("visible");
+      els.ocrPickBtn.disabled = true;
+      els.ocrPickBtn.textContent = "Reading...";
+      try {
+        const formData = new FormData();
+        formData.append("image", file, file.name || "screenshot.png");
+        const res = await fetch("/api/ocr/extract", { method: "POST", body: formData });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "Failed to extract text from screenshot.");
+        }
+        lastOcrData = data;
+        els.ocrPopCount.textContent = data.popular.length;
+        els.ocrOtherCount.textContent = data.others.length;
+        renderOcrItems(els.ocrPopularList, data.popular);
+        renderOcrItems(els.ocrOtherList, data.others);
+        els.ocrResultsWrap.style.display = "grid";
+      } catch (err) {
+        els.ocrError.textContent = err.message;
+        els.ocrError.classList.add("visible");
+      } finally {
+        els.ocrPickBtn.disabled = false;
+        els.ocrPickBtn.textContent = "Upload Screenshot";
+      }
+    }
+
+    els.ocrPickBtn.addEventListener("click", () => els.ocrFileInput.click());
+    els.ocrFileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        processOcrImage(e.target.files[0]);
+      }
+    });
+    els.ocrDropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      els.ocrDropZone.classList.add("dragover");
+    });
+    els.ocrDropZone.addEventListener("dragleave", () => els.ocrDropZone.classList.remove("dragover"));
+    els.ocrDropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      els.ocrDropZone.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        processOcrImage(e.dataTransfer.files[0]);
+      }
+    });
+    document.addEventListener("paste", (e) => {
+      const items = (e.clipboardData || {}).items || [];
+      for (const item of items) {
+        if (item.type && item.type.startsWith("image/")) {
+          const blob = item.getAsFile();
+          if (blob) processOcrImage(blob);
+          break;
+        }
+      }
+    });
+    els.ocrResultsWrap.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-ocr-action]");
+      if (!btn) return;
+      const phrase = btn.dataset.phrase || "";
+      if (btn.dataset.ocrAction === "title") {
+        els.fbTitle.value = phrase;
+      } else if (btn.dataset.ocrAction === "copy") {
+        copyTextWithFeedback(phrase, btn);
+      }
+    });
+    els.copyPopularBtn.addEventListener("click", () =>
+      copyTextWithFeedback(lastOcrData.popular.join("\n"), els.copyPopularBtn)
+    );
+    els.copyOtherBtn.addEventListener("click", () =>
+      copyTextWithFeedback(lastOcrData.others.join("\n"), els.copyOtherBtn)
+    );
+    els.copyAllTitlesBtn.addEventListener("click", () =>
+      copyTextWithFeedback(lastOcrData.all_suggestions.join("\n"), els.copyAllTitlesBtn)
+    );
+    els.copyCommaTagsBtn.addEventListener("click", () =>
+      copyTextWithFeedback(lastOcrData.all_suggestions.join(", "), els.copyCommaTagsBtn)
+    );
+    els.copyHashtagsBtn.addEventListener("click", () =>
+      copyTextWithFeedback(lastOcrData.all_hashtags.join(" "), els.copyHashtagsBtn)
+    );
+    els.applyOcrToPostBtn.addEventListener("click", () => {
+      const chosenTitle = lastOcrData.popular[0] || lastOcrData.all_suggestions[0] || "";
+      if (chosenTitle) els.fbTitle.value = chosenTitle;
+      const existingTags = els.fbTags.value.trim();
+      const addedTags = lastOcrData.all_suggestions.join(", ");
+      els.fbTags.value = existingTags ? `${existingTags}, ${addedTags}` : addedTags;
+      renderHashtagPreview();
+    });
+
+    els.pollIntervalSelect.addEventListener("change", (e) => {
+      setPollInterval(e.target.value, true);
+    });
+
+    els.recheckEnvBtn.addEventListener("click", () => {
+      refreshFacebookPages();
+      refreshFacebookStatus();
+      refreshFacebookVideos(true);
+    });
+    els.refreshFbVideosBtn.addEventListener("click", () => refreshFacebookVideos(true));
+
+    (async () => {
+      try {
+        const savedPoll = localStorage.getItem("fb_poll_interval");
+        if (savedPoll && ["20", "60", "300", "0"].includes(savedPoll)) {
+          await setPollInterval(savedPoll, true);
+        }
+      } catch {}
+      refreshFacebookPages();
+      refreshFacebookStatus();
+      refreshLocalFiles();
+      refreshFacebookVideos(false);
+      connectAnalyticsSocket();
+    })();
+  </script>
+</body>
+</html>

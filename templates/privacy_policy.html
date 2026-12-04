@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy &amp; Data Deletion — Automation Studio</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --border: #263249;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 32px 16px 64px;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px;
+    }
+    h1 { margin-top: 0; font-size: 26px; }
+    h2 { margin-top: 28px; font-size: 18px; color: var(--accent); }
+    p, li { color: #dbe4f0; font-size: 14.5px; }
+    .meta { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+    a { color: var(--accent); }
+    .box {
+      background: #0d1320;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-top: 12px;
+    }
+    code {
+      background: #0b0f17;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Privacy Policy</h1>
+    <div class="meta">
+      App Name: <strong>Automation Studio</strong> (Meta Apps: <code>automation</code> / <code>Auto Poster</code>)<br />
+      Effective Date: <strong>December 3, 2026</strong><br />
+      Contact Email: <a href="mailto:movieexpain2026@gmail.com">movieexpain2026@gmail.com</a>
+    </div>
+
+    <p>
+      This Privacy Policy describes how <strong>Automation Studio</strong> ("the Application", "we", "our")
+      collects, uses, and protects information when connecting to Meta / Facebook Pages through the Meta Graph API.
+    </p>
+
+    <h2>1. Information We Access</h2>
+    <p>When authorized by a Facebook Page administrator, the Application accesses only the data required to manage and publish video content to the administrator's selected Facebook Pages:</p>
+    <ul>
+      <li>Basic account and Page list metadata (<code>pages_show_list</code>): Page ID, Page name, and Page category.</li>
+      <li>Page video and engagement metrics (<code>pages_read_engagement</code>): uploaded video status, titles, descriptions, views, likes, comments, and follower counts.</li>
+      <li>Video publishing actions (<code>pages_manage_posts</code>, <code>publish_video</code>): uploading video files, titles, descriptions, tags, and publishing or drafting posts on the authorized Page.</li>
+    </ul>
+
+    <h2>2. How We Use Information</h2>
+    <p>Information accessed via the Meta Graph API is used strictly to:</p>
+    <ul>
+      <li>Authenticate and switch between Facebook Pages managed by the authorized administrator.</li>
+      <li>Upload videos and apply custom titles, descriptions, and tags chosen by the administrator.</li>
+      <li>Display Page video status and performance analytics in the administrator's local dashboard.</li>
+    </ul>
+    <p>We do <strong>not</strong> sell, rent, trade, or share Facebook user or Page data with third-party advertisers or data brokers.</p>
+
+    <h2>3. Data Storage and Security</h2>
+    <p>
+      Access tokens and Page identifiers are stored locally in the administrator's private environment configuration (<code>.env</code>) and are never exposed publicly. Temporary media files used during upload are stored only on the administrator's local system.
+    </p>
+
+    <h2>4. Third-Party Services</h2>
+    <p>
+      The Application interacts directly with official Meta Graph API endpoints (<code>graph.facebook.com</code> and <code>graph-video.facebook.com</code>). Use of Facebook services is also governed by <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener noreferrer">Meta's Privacy Policy</a>.
+    </p>
+
+    <h2 id="data-deletion">5. User Data Deletion Instructions</h2>
+    <div class="box">
+      <p>You can revoke access and delete all data associated with the Application at any time using either method below:</p>
+      <ol>
+        <li>
+          <strong>Revoke via Facebook Settings:</strong>
+          Open your Facebook account &rarr; <strong>Settings &amp; privacy</strong> &rarr; <strong>Settings</strong> &rarr;
+          <strong>Security and login</strong> (or <strong>Business Integrations</strong>) &rarr; find <strong>Automation Studio / Auto Poster</strong> &rarr; click <strong>Remove</strong>.
+        </li>
+        <li>
+          <strong>Delete Local Data:</strong>
+          Remove your local <code>.env</code>, <code>upload_history.json</code>, <code>analytics_snapshots.json</code>, and <code>downloads/</code> files from the application folder.
+        </li>
+        <li>
+          <strong>Request Deletion by Email:</strong>
+          Email <a href="mailto:movieexpain2026@gmail.com">movieexpain2026@gmail.com</a> with the subject <em>"Facebook Data Deletion Request"</em> and include your Facebook Page ID or Account Name. Deletion requests are processed within 48 hours.
+        </li>
+      </ol>
+    </div>
+
+    <h2>6. Contact Us</h2>
+    <p>
+      If you have questions about this Privacy Policy or data handling practices, contact us at
+      <a href="mailto:movieexpain2026@gmail.com">movieexpain2026@gmail.com</a>.
+    </p>
+  </main>
+</body>
+</html>
