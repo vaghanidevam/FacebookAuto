@@ -357,7 +357,7 @@ def save_facebook_config(
     if not clean_user_token:
         os.environ.pop("FB_USER_ACCESS_TOKEN", None)
     load_dotenv(dotenv_path=target_env, override=True)
-    if env_path is None:
+    if env_path is None or target_env == ENV_FILE_PATH:
         try:
             from db_store import is_mongo_enabled, set_app_setting_db
 
@@ -1028,7 +1028,7 @@ def update_facebook_token(
             user_access_token=candidate_token,
             app_id=clean_app_id,
             app_secret=clean_app_secret,
-            env_path=target_env,
+            env_path=env_path,
         )
         expiry = get_token_expiry_info(saved_cfg, timeout=min(timeout, 8))
         return {
@@ -1067,7 +1067,7 @@ def update_facebook_token(
             user_access_token="",
             app_id=clean_app_id,
             app_secret=clean_app_secret,
-            env_path=target_env,
+            env_path=env_path,
         )
         expiry = get_token_expiry_info(saved_cfg, timeout=min(timeout, 8))
         return {
